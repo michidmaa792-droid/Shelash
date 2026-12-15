@@ -559,51 +559,136 @@ function renderCart(){
     return;
   }
 
-  document.getElementById('checkoutButton').disabled=false;
+document.getElementById('checkoutForm').addEventListener('submit', async event => {
+  event.preventDefault();
 
-  cart.forEach(item=>{
-    const p=products.find(x=>String(x.id)===String(item.id));
-    if(!p)return;
+  const button = document.getElementById('checkoutButton');
+  const message = document.getElementById('checkoutMessage');
 
-    const row=document.createElement('div');
-    row.className='cart-item';
+  if (!cart.length) {
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Таны сагс хоосон байна.';
+    return;
+  }
 
-    const images=productImages(p);
-    const img=document.createElement('img');
-    if(images.length)img.src=images[0];
-    img.alt=p.name;
+  const city = document.getElementById('customerCity').value;
+  const phone = document.getElementById('customerPhone').value.trim();
+  const isUB = city === 'Улаанбаатар хот';
 
-    const info=document.createElement('div');
-    const name=document.createElement('h3');
-    name.textContent=p.name;
+  if (!/^[0-9]{8}$/.test(phone)) {
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Утасны дугаар яг 8 оронтой байх ёстой.';
+    return;
+  }
 
-    const price=document.createElement('p');
-    price.textContent=money(Number(p.sale_price??p.price)*item.quantity);
+  if (!city) {
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Хот эсвэл аймгаа сонгоно уу.';
+    return;
+  }
 
-    const quantity=document.createElement('div');
-    quantity.className='quantity';
+  const district = isUB
+    ? document.getElementById('customerDistrict').value
+    : '';
 
-    const minus=document.createElement('button');
-    minus.textContent='−';
-    minus.onclick=()=>changeQuantity(p.id,-1);
+  const khoroo = isUB
+    ? document.getElementById('customerKhoroo').value.trim()
+    : '';
 
-    const number=document.createElement('span');
-    number.textContent=item.quantity;
+  const soum = isUB
+    ? ''
+    : document.getElementById('customerSoum').value;
 
-    const plus=document.createElement('button');
-    plus.textContent='+';
-    plus.onclick=()=>changeQuantity(p.id,1);
+  if (isUB && (!district || !khoroo)) {
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Дүүрэг болон хороо сонгож бөглөнө үү.';
+    return;
+  }
 
-    const remove=document.createElement('button');
-    remove.className='remove-btn';
-    remove.textContent='ХАСАХ';
-    remove.onclick=()=>removeFromCart(p.id);
+  if (!isUB && !soum) {
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Сумаа сонгоно уу.';
+    return;
+  }
 
-    quantity.append(minus,number,plus,remove);
-    info.append(name,price,quantity);
-    row.append(img,info);
-    list.append(row);
-  });
+  const payload = {
+    customer_name: document.getElementById('customerName').value.trim(),
+    customer_phone: phone,
+    customer_city: city,
+    customer_district: district,
+    customer_soum: soum,
+    customer_khoroo: khoroo,
+    customer_email: document.getElementById('customerEmail').value.trim(),
+    notes: document.getElementById('customerNotes').value.trim(),
+    coupon_code: document.getElementById('couponCode').value.trim().toUpperCase(),
+    items: cart.map(item => ({
+      product_id: String(item.id),
+      quantity: Number(item.quantity)
+    }))
+  };
+
+  if (!payload.customer_name) {
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Нэрээ оруулна уу.';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'ЗАХИАЛГА ИЛГЭЭЖ БАЙНА...';
+  message.textContent = '';
+
+  try {
+    const { data, error } = await db.functions.invoke('create-order', {
+      body: payload
+    });
+
+    if (error) {
+      let details = error.message || 'Сервертэй холбогдож чадсангүй.';
+
+      try {
+        const response = await error.context.json();
+        details = response.error || response.message || details;
+      } catch (_) {}
+
+      throw new Error(details);
+    }
+
+    if (!data || data.success !== true) {
+      throw new Error(data?.error || 'Захиалга бүртгэгдсэнгүй.');
+    }
+
+    cart = [];
+    saveCart();
+    renderCart();
+
+    document.getElementById('checkoutForm').reset();
+
+    document.getElementById('ubAddress').style.display = 'none';
+    document.getElementById('aimagAddress').style.display = 'none';
+
+    document.getElementById('customerDistrict').required = false;
+    document.getElementById('customerKhoroo').required = false;
+    document.getElementById('customerSoum').required = false;
+
+    message.style.color = 'var(--burgundy)';
+    message.textContent =
+      'Таны захиалга амжилттай бүртгэгдлээ! Захиалгын дугаар: ' +
+      (data.order_number || '—') +
+      ' | Төлбөр: ' + money(data.total_amount);
+
+  } catch (error) {
+    console.error('Checkout error:', error);
+
+    message.style.color = 'var(--rose)';
+    message.textContent =
+      'Захиалга илгээхэд алдаа гарлаа: ' +
+      (error.message || 'Дахин оролдоно уу.');
+
+  } finally {
+    button.disabled = !cart.length;
+    button.textContent = 'ЗАХИАЛГА БАТАЛГААЖУУЛАХ';
+  }
+});
 
   const total=document.createElement('div');
   total.className='cart-total';
