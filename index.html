@@ -235,57 +235,107 @@ footer{
     <div id="cartItems"></div>
     <div id="cartSummary"></div>
 
-    <h3 class="checkout-title">Захиалгын мэдээлэл</h3>
 
-    <form id="checkoutForm">
-      <div class="form-group">
-        <label>Таны нэр *</label>
-        <input id="customerName" required maxlength="100" placeholder="Нэрээ оруулна уу">
-      </div>
+<h3 class="checkout-title">Захиалгын мэдээлэл</h3>
 
-      <div class="form-group">
-        <label>Утасны дугаар *</label>
-        <input id="customerPhone" required maxlength="30" type="tel" placeholder="Утасны дугаар">
-      </div>
+<form id="checkoutForm">
+  <div class="form-group">
+    <label>Таны нэр *</label>
+    <input id="customerName" required maxlength="100" placeholder="Нэрээ оруулна уу">
+  </div>
 
-      <div class="form-group">
-        <label>Хүргэлтийн хаяг *</label>
-        
-<div class="form-group">
-  <label>Дүүрэг *</label>
-  <input id="customerDistrict" required maxlength="100" placeholder="Жишээ: Баянзүрх дүүрэг">
-</div>
+  <div class="form-group">
+    <label>Утасны дугаар * (8 оронтой)</label>
+    <input id="customerPhone" required type="tel" inputmode="numeric"
+      maxlength="8" pattern="[0-9]{8}" placeholder="Жишээ: 99112233">
+  </div>
 
-<div class="form-group">
-  <label>Хороо *</label>
-  <input id="customerKhoroo" required maxlength="50" placeholder="Жишээ: 26-р хороо">
-</div>
+  <div class="form-group">
+    <label>Хот / Аймаг *</label>
+    <select id="customerCity" required>
+      <option value="">Сонгоно уу</option>
+      <option value="Улаанбаатар хот">Улаанбаатар хот</option>
+      <option>Архангай аймаг</option>
+      <option>Баян-Өлгий аймаг</option>
+      <option>Баянхонгор аймаг</option>
+      <option>Булган аймаг</option>
+      <option>Говь-Алтай аймаг</option>
+      <option>Говьсүмбэр аймаг</option>
+      <option>Дархан-Уул аймаг</option>
+      <option>Дорноговь аймаг</option>
+      <option>Дорнод аймаг</option>
+      <option>Дундговь аймаг</option>
+      <option>Завхан аймаг</option>
+      <option>Орхон аймаг</option>
+      <option>Өвөрхангай аймаг</option>
+      <option>Өмнөговь аймаг</option>
+      <option>Сүхбаатар аймаг</option>
+      <option>Сэлэнгэ аймаг</option>
+      <option>Төв аймаг</option>
+      <option>Увс аймаг</option>
+      <option>Ховд аймаг</option>
+      <option>Хөвсгөл аймаг</option>
+      <option>Хэнтий аймаг</option>
+    </select>
+  </div>
 
-<div class="form-group">
-  <label>Байр / гудамж *</label>
-  <input id="customerBuilding" required maxlength="150" placeholder="Байр эсвэл гудамжны нэр">
-</div>
+  <div id="ubAddress" style="display:none">
+    <div class="form-group">
+      <label>Дүүрэг *</label>
+      <select id="customerDistrict">
+        <option value="">Дүүргээ сонгоно уу</option>
+        <option>Багануур дүүрэг</option>
+        <option>Багахангай дүүрэг</option>
+        <option>Баянгол дүүрэг</option>
+        <option>Баянзүрх дүүрэг</option>
+        <option>Налайх дүүрэг</option>
+        <option>Сонгинохайрхан дүүрэг</option>
+        <option>Сүхбаатар дүүрэг</option>
+        <option>Хан-Уул дүүрэг</option>
+        <option>Чингэлтэй дүүрэг</option>
+      </select>
+    </div>
 
-<div class="form-group">
-  <label>Тоот *</label>
-  <input id="customerApartment" required maxlength="50" placeholder="Байрны тоот">
-</div>
+    <div class="form-group">
+      <label>Хороо *</label>
+      <input id="customerKhoroo" maxlength="30"
+        placeholder="Жишээ: 26-р хороо">
+    </div>
+  </div>
 
-      <div class="form-group">
-        <label>И-мэйл (заавал биш)</label>
-        <input id="customerEmail" type="email" maxlength="150" placeholder="example@email.com">
-      </div>
+  <div id="aimagAddress" style="display:none">
+    <div class="form-group">
+      <label>Сум *</label>
+      <select id="customerSoum">
+        <option value="">Эхлээд аймгаа сонгоно уу</option>
+      </select>
+    </div>
+  </div>
 
-      <div class="form-group">
-        <label>Нэмэлт тэмдэглэл</label>
-        <textarea id="customerNotes" maxlength="500" placeholder="Хүргэлтийн нэмэлт мэдээлэл..."></textarea>
-      </div>
+  <div class="form-group">
+    <label>Купоны код (заавал биш)</label>
+    <input id="couponCode" maxlength="50"
+      placeholder="Купоны кодоо оруулна уу">
+  </div>
 
-      <button class="checkout-btn" id="checkoutButton" type="submit">
-        ЗАХИАЛГА БАТАЛГААЖУУЛАХ
-      </button>
-      <p id="checkoutMessage" class="message"></p>
-    </form>
+  <div class="form-group">
+    <label>И-мэйл (заавал биш)</label>
+    <input id="customerEmail" type="email" maxlength="150"
+      placeholder="example@email.com">
+  </div>
+
+  <div class="form-group">
+    <label>Нэмэлт тэмдэглэл</label>
+    <textarea id="customerNotes" maxlength="500"
+      placeholder="Хүргэлтийн нэмэлт мэдээлэл..."></textarea>
+  </div>
+
+  <button class="checkout-btn" id="checkoutButton" type="submit">
+    ЗАХИАЛГА БАТАЛГААЖУУЛАХ
+  </button>
+  <p id="checkoutMessage" class="message"></p>
+</form>
+    
   </div>
 </div>
 
