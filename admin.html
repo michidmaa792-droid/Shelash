@@ -1,538 +1,141 @@
+
 <!DOCTYPE html>
 <html lang="mn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SHELASH | Admin</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root{
---ivory:#F8F4EC;
---white:#FFFEFA;
---cream:#F1E6D9;
---gold:#B68A70;
---brown:#72523F;
---dark:#49372D;
---muted:#A38A78;
---line:#E8D9CB;
---green:#71846C;
---red:#A66D62;
+--ivory:#F8F4EC;--white:#FFFEFA;--cream:#F1E6D9;
+--gold:#B68A70;--brown:#72523F;--dark:#49372D;
+--muted:#A38A78;--line:#E8D9CB;--green:#71846C;--red:#A66D62;
 }
-
-*{
-box-sizing:border-box;
-margin:0;
-padding:0;
-font-family:'Inter',sans-serif;
-}
-
-body{
-background:var(--ivory);
-color:var(--dark);
-min-height:100vh;
-font-size:14px;
-}
-
-h1,h2,h3,.logo{
-font-family:'Inter',sans-serif;
-font-weight:700;
-}
-
-button,input,select,textarea{
-font-family:'Inter',sans-serif;
-}
-
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--ivory);color:var(--dark);min-height:100vh;font-size:14px}
+button,input,select,textarea{font-family:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-
 header{
-height:76px;
-background:var(--white);
-border-bottom:1px solid var(--line);
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:0 5%;
-position:sticky;
-top:0;
-z-index:10;
+height:76px;background:var(--white);border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 5%;position:sticky;top:0;z-index:10
 }
-
-.logo{
-font-size:25px;
-letter-spacing:5px;
-color:var(--gold);
-font-weight:800;
-}
-
-.logo-sub{
-font-size:10px;
-letter-spacing:2px;
-color:var(--muted);
-margin-top:3px;
-}
-
-.header-right{
-font-size:12px;
-font-weight:600;
-}
-
-.admin-dot{
-width:8px;
-height:8px;
-border-radius:50%;
-background:var(--green);
-display:inline-block;
-margin-right:5px;
-}
-
-.layout{
-display:grid;
-grid-template-columns:235px 1fr;
-min-height:calc(100vh - 76px);
-}
-
-.sidebar{
-background:#F1E8DC;
-padding:30px 17px;
-border-right:1px solid var(--line);
-}
-
-.side-label{
-font-size:10px;
-letter-spacing:2px;
-color:var(--muted);
-padding:10px;
-margin-bottom:10px;
-font-weight:700;
-}
-
+.logo{font-size:25px;letter-spacing:5px;color:var(--gold);font-weight:800}
+.logo-sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.header-right{font-size:12px;font-weight:600}
+.admin-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 76px)}
+.sidebar{background:#F1E8DC;padding:25px 17px;border-right:1px solid var(--line)}
+.side-label{font-size:10px;letter-spacing:2px;color:var(--muted);padding:10px;margin:10px 0;font-weight:700}
 .nav-btn{
-display:block;
-width:100%;
-padding:13px;
-margin-bottom:6px;
-border:0;
-background:transparent;
-color:var(--brown);
-text-align:left;
-border-radius:7px;
-font-size:13px;
-font-weight:500;
+display:block;width:100%;padding:13px;margin-bottom:6px;border:0;
+background:transparent;color:var(--brown);text-align:left;border-radius:7px;
+font-size:13px;font-weight:500
 }
-
-.nav-btn:hover,
-.nav-btn.active{
-background:var(--white);
-color:var(--gold);
-}
-
-.main{
-padding:35px 4%;
-max-width:1450px;
-width:100%;
-margin:auto;
-}
-
-.page-title{
-font-size:27px;
-margin-bottom:7px;
-font-weight:700;
-}
-
-.subtitle{
-color:var(--muted);
-font-size:12px;
-margin-bottom:27px;
-}
-
-.stats{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:17px;
-margin-bottom:27px;
-}
-
-.stat-card{
-background:var(--white);
-padding:23px;
-border:1px solid var(--line);
-border-radius:9px;
-}
-
-.stat-top{
-font-size:12px;
-color:var(--muted);
-font-weight:500;
-}
-
-.stat-number{
-font-size:32px;
-font-weight:700;
-margin-top:15px;
-color:var(--brown);
-font-variant-numeric:tabular-nums;
-}
-
-.stat-note{
-font-size:10px;
-color:var(--muted);
-margin-top:5px;
-}
-
-.panel{
-background:var(--white);
-border:1px solid var(--line);
-padding:25px;
-margin-bottom:23px;
-border-radius:9px;
-}
-
-.panel-heading{
-display:flex;
-align-items:center;
-justify-content:space-between;
-flex-wrap:wrap;
-gap:12px;
-margin-bottom:22px;
-}
-
-.panel-heading h2{
-font-size:19px;
-font-weight:700;
-}
-
-.btn{
-border:0;
-padding:12px 19px;
-font-size:11px;
-font-weight:600;
-letter-spacing:.3px;
-border-radius:6px;
-transition:.2s;
-}
-
-.btn-primary{
-background:var(--gold);
-color:white;
-}
-
-.btn-primary:hover{
-background:var(--brown);
-}
-
-.btn-light{
-background:var(--ivory);
-border:1px solid var(--line);
-color:var(--brown);
-}
-
-.btn-danger{
-background:var(--red);
-color:white;
-}
-
-.btn:disabled{
-opacity:.6;
-cursor:not-allowed;
-}
-
-.form-grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:17px;
-}
-
-.form-group{
-margin-bottom:12px;
-}
-
-.form-group.full{
-grid-column:1/-1;
-}
-
-label{
-display:block;
-font-size:12px;
-margin-bottom:7px;
-color:var(--brown);
-font-weight:600;
-}
-
+.nav-btn:hover,.nav-btn.active{background:var(--white);color:var(--gold)}
+.main{padding:35px 4%;max-width:1450px;width:100%;margin:auto}
+.page-title{font-size:27px;margin-bottom:7px;font-weight:700}
+.subtitle{color:var(--muted);font-size:12px;margin-bottom:27px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:17px;margin-bottom:27px}
+.stat-card{background:var(--white);padding:23px;border:1px solid var(--line);border-radius:9px}
+.stat-top{font-size:12px;color:var(--muted);font-weight:500}
+.stat-number{font-size:32px;font-weight:700;margin-top:15px;color:var(--brown);font-variant-numeric:tabular-nums}
+.stat-note{font-size:10px;color:var(--muted);margin-top:5px}
+.panel{background:var(--white);border:1px solid var(--line);padding:25px;margin-bottom:23px;border-radius:9px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.panel-heading h2{font-size:19px;font-weight:700}
+.btn{border:0;padding:12px 19px;font-size:11px;font-weight:600;letter-spacing:.3px;border-radius:6px}
+.btn-primary{background:var(--gold);color:white}
+.btn-primary:hover{background:var(--brown)}
+.btn-light{background:var(--ivory);border:1px solid var(--line);color:var(--brown)}
+.btn-danger{background:var(--red);color:white}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.form-group{margin-bottom:12px}
+.form-group.full{grid-column:1/-1}
+label{display:block;font-size:12px;margin-bottom:7px;color:var(--brown);font-weight:600}
 input,select,textarea{
-width:100%;
-border:1px solid var(--line);
-background:#FFFEFB;
-padding:12px;
-font-size:13px;
-color:var(--dark);
-outline:none;
-border-radius:6px;
+width:100%;border:1px solid var(--line);background:#FFFEFB;
+padding:12px;font-size:13px;color:var(--dark);outline:none;border-radius:6px
 }
-
-input:focus,
-select:focus,
-textarea:focus{
-border-color:var(--gold);
-}
-
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 textarea{resize:vertical}
-
-.upload-box{
-border:1px dashed var(--gold);
-padding:20px;
-background:var(--ivory);
-text-align:center;
-border-radius:7px;
-}
-
-.upload-box p{
-font-size:11px;
-color:var(--muted);
-margin-top:8px;
-}
-
-.upload-box input{
-background:transparent;
-border:0;
-}
-
-.preview-grid{
-display:grid;
-grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
-gap:12px;
-margin-top:18px;
-}
-
-.preview-item{
-position:relative;
-border:1px solid var(--line);
-padding:5px;
-background:white;
-border-radius:6px;
-}
-
-.preview-item img{
-width:100%;
-height:115px;
-object-fit:cover;
-display:block;
-border-radius:4px;
-}
-
-.preview-item button{
-width:100%;
-margin-top:5px;
-padding:7px;
-border:0;
-background:var(--red);
-color:white;
-font-size:10px;
-border-radius:4px;
-}
-
-.preview-label{
-font-size:10px;
-color:var(--muted);
-margin-top:4px;
-overflow-wrap:anywhere;
-}
-
-.check-row{
-display:flex;
-align-items:center;
-gap:10px;
-margin:15px 0;
-font-size:12px;
-}
-
-.check-row input{
-width:16px;
-}
-
-.message{
-font-size:12px;
-margin-top:13px;
-color:var(--green);
-}
-
-.product-grid{
-display:grid;
-grid-template-columns:repeat(3,minmax(0,1fr));
-gap:16px;
-}
-
-.product-card{
-border:1px solid var(--line);
-background:#FFFEFB;
-padding:11px;
-min-width:0;
-border-radius:8px;
-}
-
-.product-image{
-width:100%;
-height:190px;
-object-fit:cover;
-background:var(--ivory);
-border-radius:5px;
-}
-
-.product-name{
-font-family:'Inter',sans-serif;
-font-size:15px;
-font-weight:700;
-margin:12px 0 6px;
-overflow-wrap:anywhere;
-}
-
-.product-category{
-font-size:10px;
-color:var(--muted);
-}
-
-.product-price{
-color:var(--gold);
-font-weight:700;
-margin-top:10px;
-font-size:14px;
-}
-
-.old-price{
-color:#B9A99A;
-text-decoration:line-through;
-font-size:11px;
-margin-left:7px;
-}
-
-.product-stock,
-.product-status{
-font-size:11px;
-color:var(--muted);
-margin-top:7px;
-}
-
-.status-active{color:var(--green)}
-.status-hidden{color:var(--red)}
-
-.product-actions{
-display:flex;
-gap:7px;
-margin-top:13px;
-}
-
-.product-actions button{
-flex:1;
-padding:9px 4px;
-font-size:10px;
-}
-
-.photo-count{
-font-size:10px;
-color:var(--muted);
-margin-top:5px;
-}
-
-.search-bar{
-margin-bottom:17px;
-max-width:400px;
-}
-
-.empty{
-padding:45px 10px;
-text-align:center;
-color:var(--muted);
-font-size:13px;
-grid-column:1/-1;
-}
-
-.login-screen{
-min-height:calc(100vh - 76px);
-display:flex;
-align-items:center;
-justify-content:center;
-padding:25px;
-}
-
-.login-card{
-width:100%;
-max-width:420px;
-padding:40px;
-background:var(--white);
-border:1px solid var(--line);
-box-shadow:0 10px 40px rgba(110,75,50,.05);
-border-radius:10px;
-}
-
-.login-logo{
-text-align:center;
-margin-bottom:30px;
-}
-
-.login-logo .logo{
-font-size:33px;
-}
-
-.login-logo p{
-color:var(--muted);
-font-size:10px;
-letter-spacing:3px;
-margin-top:7px;
-}
-
-.login-card h2{
-font-size:23px;
-margin-bottom:8px;
-}
-
-.login-card .btn{
-width:100%;
-margin-top:8px;
-}
-
-#loginMessage{
-color:var(--red);
-font-size:12px;
-margin-top:14px;
-}
-
+.upload-box{border:1px dashed var(--gold);padding:20px;background:var(--ivory);text-align:center;border-radius:7px}
+.upload-box p{font-size:11px;color:var(--muted);margin-top:8px}
+.upload-box input{background:transparent;border:0}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-top:18px}
+.preview-item{position:relative;border:1px solid var(--line);padding:5px;background:white;border-radius:6px}
+.preview-item img{width:100%;height:115px;object-fit:cover;display:block;border-radius:4px}
+.preview-item button{width:100%;margin-top:5px;padding:7px;border:0;background:var(--red);color:white;font-size:10px;border-radius:4px}
+.preview-label{font-size:10px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.check-row{display:flex;align-items:center;gap:10px;margin:15px 0;font-size:12px}
+.check-row input{width:16px}
+.message{font-size:12px;margin-top:13px;color:var(--green)}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.product-card{border:1px solid var(--line);background:#FFFEFB;padding:11px;min-width:0;border-radius:8px}
+.product-image{width:100%;height:190px;object-fit:cover;background:var(--ivory);border-radius:5px}
+.product-name{font-size:15px;font-weight:700;margin:12px 0 6px;overflow-wrap:anywhere}
+.product-category{font-size:10px;color:var(--muted)}
+.product-price{color:var(--gold);font-weight:700;margin-top:10px;font-size:14px}
+.old-price{color:#B9A99A;text-decoration:line-through;font-size:11px;margin-left:7px}
+.product-stock,.product-status{font-size:11px;color:var(--muted);margin-top:7px}
+.status-active{color:var(--green)}.status-hidden{color:var(--red)}
+.product-actions{display:flex;gap:7px;margin-top:13px}
+.product-actions button{flex:1;padding:9px 4px;font-size:10px}
+.photo-count{font-size:10px;color:var(--muted);margin-top:5px}
+.search-bar{margin-bottom:17px;max-width:400px}
+.empty{padding:45px 10px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.login-screen{min-height:calc(100vh - 76px);display:flex;align-items:center;justify-content:center;padding:25px}
+.login-card{width:100%;max-width:420px;padding:40px;background:var(--white);border:1px solid var(--line);box-shadow:0 10px 40px rgba(110,75,50,.05);border-radius:10px}
+.login-logo{text-align:center;margin-bottom:30px}
+.login-logo .logo{font-size:33px}
+.login-logo p{color:var(--muted);font-size:10px;letter-spacing:3px;margin-top:7px}
+.login-card h2{font-size:23px;margin-bottom:8px}
+.login-card .btn{width:100%;margin-top:8px}
+#loginMessage{color:var(--red);font-size:12px;margin-top:14px}
 .section-page{display:none}
 .section-page.active{display:block}
+.footer{text-align:center;padding:30px;font-size:10px;letter-spacing:2px;color:var(--muted)}
 
-.footer{
-text-align:center;
-padding:30px;
-font-size:10px;
-letter-spacing:2px;
-color:var(--muted);
+/* ORDERS */
+.order-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.order-toolbar input{max-width:300px}
+.order-toolbar select{max-width:220px}
+.table-wrap{overflow-x:auto}
+.order-table{width:100%;border-collapse:collapse;min-width:850px}
+.order-table th,.order-table td{
+padding:14px 12px;text-align:left;border-bottom:1px solid var(--line);
+font-size:12px;vertical-align:middle
 }
-
+.order-table th{color:var(--muted);font-weight:600;background:#FAF6F0}
+.order-table td{color:var(--brown)}
+.order-number{font-weight:700;color:var(--dark)}
+.order-total{font-weight:700;white-space:nowrap}
+.order-select{min-width:125px;padding:9px;font-size:11px}
+.order-detail{background:#FAF6F0;border:1px solid var(--line);padding:20px;border-radius:8px;margin-top:20px}
+.order-detail h3{margin-bottom:14px;font-size:16px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.detail-box{background:var(--white);padding:13px;border:1px solid var(--line);border-radius:6px}
+.detail-label{font-size:10px;color:var(--muted);margin-bottom:5px}
+.detail-value{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.item-list{width:100%;border-collapse:collapse}
+.item-list td{padding:10px;border-bottom:1px solid var(--line);font-size:12px}
+.order-message{font-size:12px;margin-top:12px;color:var(--green)}
+.status-pending{color:#A07843}
+.status-completed{color:var(--green)}
+.status-cancelled{color:var(--red)}
 @media(max-width:850px){
 .layout{grid-template-columns:1fr}
-.sidebar{
-display:flex;
-gap:5px;
-padding:10px;
-overflow-x:auto;
-border-right:0;
-border-bottom:1px solid var(--line);
-}
+.sidebar{display:flex;gap:5px;padding:10px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
 .side-label{display:none}
-.nav-btn{
-width:auto;
-min-width:max-content;
-margin:0;
-padding:12px;
-}
+.nav-btn{width:auto;min-width:max-content;margin:0;padding:12px}
 .main{padding:25px 4%}
 }
-
 @media(max-width:550px){
 .logo{font-size:22px;letter-spacing:4px}
 header{height:68px;padding:0 4%}
@@ -544,162 +147,175 @@ header{height:68px;padding:0 4%}
 .panel{padding:17px}
 .page-title{font-size:24px}
 .login-card{padding:27px}
+.detail-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
-
 <header>
 <div>
 <div class="logo">SHELASH</div>
 <div class="logo-sub">ADMINISTRATION</div>
 </div>
-<div class="header-right">
-<span class="admin-dot"></span> ADMIN PORTAL
-</div>
+<div class="header-right"><span class="admin-dot"></span> ADMIN PORTAL</div>
 </header>
 
 <section id="loginScreen" class="login-screen">
 <div class="login-card">
-
 <div class="login-logo">
 <div class="logo">SHELASH</div>
 <p>THE ART OF LASHES</p>
 </div>
-
 <h2>Тавтай морил</h2>
 <p class="subtitle">Админ эрхээр нэвтэрнэ үү.</p>
-
 <div class="form-group">
 <label>И-мэйл хаяг</label>
 <input id="email" type="email" placeholder="admin@email.com">
 </div>
-
 <div class="form-group">
 <label>Нууц үг</label>
 <input id="password" type="password" placeholder="Нууц үг">
 </div>
-
-<button class="btn btn-primary" id="loginButton" onclick="login()">
-НЭВТРЭХ
-</button>
-
+<button class="btn btn-primary" id="loginButton" onclick="login()">НЭВТРЭХ</button>
 <p id="loginMessage"></p>
 </div>
 </section>
 
 <div id="adminLayout" class="layout hidden">
-
 <aside class="sidebar">
-<div class="side-label">MAIN MENU</div>
-
-<button class="nav-btn active" onclick="showPage('overview',this)">
-◇ Ерөнхий мэдээлэл
-</button>
-
-<button class="nav-btn" onclick="showPage('products',this)">
-♡ Бүтээгдэхүүн
-</button>
-
-<button class="nav-btn" onclick="newProduct()">
-+ Бараа нэмэх
-</button>
-
-<button class="nav-btn" onclick="logout()">
-↪ Гарах
-</button>
+<div class="side-label">ҮНДСЭН УДИРДЛАГА</div>
+<button class="nav-btn active" onclick="showPage('overview',this)">◇ Ерөнхий мэдээлэл</button>
+<button class="nav-btn" onclick="showPage('orders',this)">▤ Захиалга</button>
+<button class="nav-btn" onclick="showPage('products',this)">♡ Бүтээгдэхүүн</button>
+<button class="nav-btn" onclick="newProduct()">+ Бараа нэмэх</button>
+<div class="side-label">ACCOUNT</div>
+<button class="nav-btn" onclick="logout()">↪ Гарах</button>
 </aside>
 
 <main class="main">
 
 <section id="overview" class="section-page active">
-
 <h1 class="page-title">Ерөнхий мэдээлэл</h1>
 <p class="subtitle">SHELASH дэлгүүрийн удирдлагын хэсэг.</p>
-
 <div class="stats">
-
 <div class="stat-card">
 <div class="stat-top">Нийт бүтээгдэхүүн</div>
 <div class="stat-number" id="totalProducts">0</div>
 <div class="stat-note">Бүртгэлтэй бараа</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-top">Идэвхтэй бараа</div>
 <div class="stat-number" id="activeProducts">0</div>
 <div class="stat-note">Дэлгүүрт харагдаж буй</div>
 </div>
-
 <div class="stat-card">
 <div class="stat-top">Нийт үлдэгдэл</div>
 <div class="stat-number" id="totalStock">0</div>
 <div class="stat-note">Агуулахын бараа</div>
 </div>
-
 </div>
-
 <div class="panel">
 <div class="panel-heading">
 <h2>Сүүлд нэмэгдсэн бараа</h2>
-<button class="btn btn-light" onclick="showPage('products')">
-БҮГДИЙГ ХАРАХ
-</button>
+<button class="btn btn-light" onclick="showPage('products')">БҮГДИЙГ ХАРАХ</button>
 </div>
 <div id="recentProducts" class="product-grid"></div>
 </div>
+</section>
 
+<section id="orders" class="section-page">
+<h1 class="page-title">Захиалга</h1>
+<p class="subtitle">Хэрэглэгчдийн захиалга болон төлбөрийн төлөвийг удирдана.</p>
+
+<div class="stats">
+<div class="stat-card">
+<div class="stat-top">Нийт захиалга</div>
+<div class="stat-number" id="totalOrders">0</div>
+<div class="stat-note">Бүртгэгдсэн захиалга</div>
+</div>
+<div class="stat-card">
+<div class="stat-top">Хүлээгдэж буй</div>
+<div class="stat-number" id="pendingOrders">0</div>
+<div class="stat-note">Шийдвэр хүлээж буй</div>
+</div>
+<div class="stat-card">
+<div class="stat-top">Нийт борлуулалтын дүн</div>
+<div class="stat-number" id="orderRevenue">0 ₮</div>
+<div class="stat-note">Цуцлагдаагүй захиалгууд</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="panel-heading">
+<h2>Захиалгын жагсаалт</h2>
+<button class="btn btn-light" onclick="loadOrders()">↻ ШИНЭЧЛЭХ</button>
+</div>
+<div class="order-toolbar">
+<input id="orderSearch" placeholder="Захиалгын дугаар, нэр, утас..." oninput="renderOrders()">
+<select id="orderFilter" onchange="renderOrders()">
+<option value="all">Бүх захиалга</option>
+<option value="pending">Хүлээгдэж буй</option>
+<option value="confirmed">Баталгаажсан</option>
+<option value="processing">Боловсруулж буй</option>
+<option value="shipped">Хүргэлтэд гарсан</option>
+<option value="completed">Дууссан</option>
+<option value="cancelled">Цуцалсан</option>
+</select>
+</div>
+<div class="table-wrap">
+<table class="order-table">
+<thead>
+<tr>
+<th>Захиалга</th>
+<th>Хэрэглэгч</th>
+<th>Утас</th>
+<th>Огноо</th>
+<th>Нийт дүн</th>
+<th>Төлөв</th>
+<th>Төлбөр</th>
+<th>Дэлгэрэнгүй</th>
+</tr>
+</thead>
+<tbody id="orderList">
+<tr><td colspan="8" class="empty">Захиалга уншиж байна...</td></tr>
+</tbody>
+</table>
+</div>
+<div id="orderDetail"></div>
+<p id="orderMessage" class="order-message"></p>
+</div>
 </section>
 
 <section id="products" class="section-page">
-
 <h1 class="page-title">Бүтээгдэхүүн</h1>
 <p class="subtitle">Бүх бараагаа нэг дор удирдана.</p>
-
 <div class="panel">
-
 <div class="panel-heading">
 <h2>Барааны жагсаалт</h2>
-<button class="btn btn-primary" onclick="newProduct()">
-+ БАРАА НЭМЭХ
-</button>
+<button class="btn btn-primary" onclick="newProduct()">+ БАРАА НЭМЭХ</button>
 </div>
-
-<input class="search-bar" id="search"
-placeholder="Барааны нэрээр хайх..."
-oninput="renderProducts()">
-
-<select id="filter" onchange="renderProducts()"
-style="max-width:300px;margin-bottom:18px">
-
+<input class="search-bar" id="search" placeholder="Барааны нэрээр хайх..." oninput="renderProducts()">
+<select id="filter" onchange="renderProducts()" style="max-width:300px;margin-bottom:18px">
 <option value="all">Бүх ангилал</option>
 <option value="Magnetic Lashes">Magnetic Lashes</option>
 <option value="Glue-free Lashes">Glue-free Lashes</option>
 <option value="Дагалдах хэрэгсэл">Дагалдах хэрэгсэл</option>
-
 </select>
-
 <div id="productList" class="product-grid"></div>
 </div>
 </section>
 
 <section id="add" class="section-page">
-
 <h1 class="page-title" id="formHeading">Шинэ бараа нэмэх</h1>
 <p class="subtitle">SHELASH коллекцоо шинэчлээрэй.</p>
-
 <div class="panel">
-
 <form id="productForm">
-
 <div class="form-grid">
-
 <div class="form-group">
 <label>Бүтээгдэхүүний нэр *</label>
 <input id="name" required placeholder="Жишээ: Magnetic Lash 01">
 </div>
-
 <div class="form-group">
 <label>Ангилал *</label>
 <select id="category" required>
@@ -708,69 +324,40 @@ style="max-width:300px;margin-bottom:18px">
 <option value="Дагалдах хэрэгсэл">Дагалдах хэрэгсэл</option>
 </select>
 </div>
-
 <div class="form-group">
 <label>Үнэ (₮) *</label>
 <input id="price" type="number" min="0" required>
 </div>
-
 <div class="form-group">
 <label>Хямдралтай үнэ (₮)</label>
-<input id="salePrice" type="number" min="0"
-placeholder="Хямдралгүй бол хоосон">
+<input id="salePrice" type="number" min="0" placeholder="Хямдралгүй бол хоосон">
 </div>
-
 <div class="form-group">
 <label>Барааны үлдэгдэл *</label>
 <input id="stock" type="number" min="0" value="0" required>
 </div>
-
 <div class="form-group">
 <label>Тайлбар</label>
-<textarea id="description" rows="3"
-placeholder="Бүтээгдэхүүний тухай..."></textarea>
+<textarea id="description" rows="3" placeholder="Бүтээгдэхүүний тухай..."></textarea>
 </div>
-
 <div class="form-group full">
-
 <label>Бүтээгдэхүүний зураг (олон зураг сонгож болно)</label>
-
 <div class="upload-box">
-
-<input type="file" id="image"
-accept="image/jpeg,image/png,image/webp" multiple>
-
+<input type="file" id="image" accept="image/jpeg,image/png,image/webp" multiple>
 <p>JPG, PNG, WEBP · Нэг зураг 5MB хүртэл</p>
 <p>Олон зураг сонгохын тулд зурагнуудаа зэрэг сонгоно уу.</p>
-
 </div>
-
 <div id="previewGrid" class="preview-grid"></div>
 <p id="imageCount" class="preview-label"></p>
-
 </div>
 </div>
-
-<label class="check-row">
-<input type="checkbox" id="isActive" checked>
-Дэлгүүрт харуулах
-</label>
-
-<button class="btn btn-primary" type="submit" id="saveButton">
-БҮТЭЭГДЭХҮҮН ХАДГАЛАХ
-</button>
-
-<button class="btn btn-light hidden" type="button"
-id="cancelButton" onclick="resetForm()">
-БОЛИХ
-</button>
-
+<label class="check-row"><input type="checkbox" id="isActive" checked> Дэлгүүрт харуулах</label>
+<button class="btn btn-primary" type="submit" id="saveButton">БҮТЭЭГДЭХҮҮН ХАДГАЛАХ</button>
+<button class="btn btn-light hidden" type="button" id="cancelButton" onclick="resetForm()">БОЛИХ</button>
 <p id="formMessage" class="message"></p>
-
 </form>
 </div>
 </section>
-
 </main>
 </div>
 
@@ -779,19 +366,31 @@ id="cancelButton" onclick="resetForm()">
 <script>
 const SUPABASE_URL='https://sufmarahniilsfcyilbb.supabase.co';
 const SUPABASE_KEY='sb_publishable_6O__9IEELFHQN27LY9RDCg_hkopCDmb';
-
-const db=window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let products=[];
+let orders=[];
 let editingId=null;
 let existingImages=[];
 let selectedFiles=[];
 let previewUrls=[];
+let selectedOrderId=null;
+
+const orderStatuses=[
+{value:'pending',label:'Хүлээгдэж буй'},
+{value:'confirmed',label:'Баталгаажсан'},
+{value:'processing',label:'Боловсруулж буй'},
+{value:'shipped',label:'Хүргэлтэд гарсан'},
+{value:'completed',label:'Дууссан'},
+{value:'cancelled',label:'Цуцалсан'}
+];
+
+const paymentStatuses=[
+{value:'unpaid',label:'Төлөөгүй'},
+{value:'paid',label:'Төлсөн'},
+{value:'refunded',label:'Буцаасан'}
+];
 
 function showMessage(text,color){
 $('formMessage').textContent=text;
@@ -799,28 +398,18 @@ $('formMessage').style.color=color||'var(--green)';
 }
 
 async function login(){
-
 const email=$('email').value.trim();
 const password=$('password').value;
-
 if(!email||!password){
 $('loginMessage').textContent='И-мэйл болон нууц үгээ оруулна уу.';
 return;
 }
-
 $('loginButton').disabled=true;
 $('loginMessage').textContent='Нэвтэрч байна...';
-
 try{
-
-const {error}=await db.auth.signInWithPassword({
-email,password
-});
-
+const {error}=await db.auth.signInWithPassword({email,password});
 if(error)throw error;
-
 await checkAdmin();
-
 }catch(e){
 $('loginMessage').textContent=e.message;
 }finally{
@@ -833,32 +422,23 @@ if(e.key==='Enter')login();
 });
 
 async function checkAdmin(){
-
 const {data:{user},error:userError}=await db.auth.getUser();
-
-if(userError||!user){
-showLogin();
-return;
-}
-
+if(userError||!user){showLogin();return;}
 const {data,error}=await db.rpc('is_shelash_admin');
-
 if(error){
 $('loginMessage').textContent='Admin шалгах алдаа: '+error.message;
 return;
 }
-
 if(data!==true){
 await db.auth.signOut();
 $('loginMessage').textContent='Танд Admin эрх олдсонгүй.';
 showLogin();
 return;
 }
-
 $('loginScreen').classList.add('hidden');
 $('adminLayout').classList.remove('hidden');
-
 await loadProducts();
+await loadOrders();
 }
 
 function showLogin(){
@@ -872,19 +452,13 @@ showLogin();
 }
 
 function showPage(page,button){
-
-document.querySelectorAll('.section-page')
-.forEach(s=>s.classList.remove('active'));
-
+document.querySelectorAll('.section-page').forEach(s=>s.classList.remove('active'));
 $(page).classList.add('active');
-
-document.querySelectorAll('.nav-btn')
-.forEach(b=>b.classList.remove('active'));
-
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
 if(button)button.classList.add('active');
-
 if(page==='products')renderProducts();
 if(page==='overview')renderRecent();
+if(page==='orders')loadOrders();
 }
 
 function newProduct(){
@@ -893,363 +467,188 @@ showPage('add');
 }
 
 function getImages(p){
-
-if(Array.isArray(p.image_urls)&&p.image_urls.length){
-return p.image_urls;
-}
-
+if(Array.isArray(p.image_urls)&&p.image_urls.length)return p.image_urls;
 return p.image_url?[p.image_url]:[];
 }
 
 async function loadProducts(){
-
-$('productList').innerHTML=
-'<div class="empty">Уншиж байна...</div>';
-
-const {data,error}=await db
-.from('products')
-.select('*')
-.order('created_at',{ascending:false});
-
+$('productList').innerHTML='<div class="empty">Уншиж байна...</div>';
+const {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});
 if(error){
 $('productList').textContent='Алдаа: '+error.message;
 return;
 }
-
 products=data||[];
-
 $('totalProducts').textContent=products.length;
-
-$('activeProducts').textContent=
-products.filter(p=>p.is_active).length;
-
-$('totalStock').textContent=
-products.reduce((sum,p)=>sum+Number(p.stock||0),0);
-
+$('activeProducts').textContent=products.filter(p=>p.is_active).length;
+$('totalStock').textContent=products.reduce((sum,p)=>sum+Number(p.stock||0),0);
 renderProducts();
 renderRecent();
 }
 
 function makeProductCard(p){
-
 const card=document.createElement('article');
 card.className='product-card';
-
 const images=getImages(p);
-
 const img=document.createElement('img');
-img.className='product-image';
-img.alt=p.name;
-
+img.className='product-image';img.alt=p.name;
 if(images.length)img.src=images[0];
-
 img.onerror=()=>img.style.visibility='hidden';
-
 const name=document.createElement('h3');
-name.className='product-name';
-name.textContent=p.name;
-
+name.className='product-name';name.textContent=p.name;
 const category=document.createElement('p');
-category.className='product-category';
-category.textContent=p.category;
-
+category.className='product-category';category.textContent=p.category;
 const price=document.createElement('div');
 price.className='product-price';
-
-price.textContent=
-Number(p.sale_price??p.price).toLocaleString('mn-MN')+' ₮';
-
+price.textContent=Number(p.sale_price??p.price).toLocaleString('mn-MN')+' ₮';
 if(p.sale_price!==null&&p.sale_price!==''){
-
 const old=document.createElement('span');
 old.className='old-price';
 old.textContent=Number(p.price).toLocaleString('mn-MN')+' ₮';
-
 price.append(old);
 }
-
 const stock=document.createElement('p');
-stock.className='product-stock';
-stock.textContent='Үлдэгдэл: '+p.stock;
-
+stock.className='product-stock';stock.textContent='Үлдэгдэл: '+p.stock;
 const count=document.createElement('p');
-count.className='photo-count';
-count.textContent='Зураг: '+images.length;
-
+count.className='photo-count';count.textContent='Зураг: '+images.length;
 const status=document.createElement('p');
-status.className='product-status '+
-(p.is_active?'status-active':'status-hidden');
-
+status.className='product-status '+(p.is_active?'status-active':'status-hidden');
 status.textContent=p.is_active?'● Идэвхтэй':'● Нуугдсан';
-
 const actions=document.createElement('div');
 actions.className='product-actions';
-
 const edit=document.createElement('button');
-edit.className='btn btn-light';
-edit.textContent='ЗАСАХ';
+edit.className='btn btn-light';edit.textContent='ЗАСАХ';
 edit.onclick=()=>editProduct(p.id);
-
 const del=document.createElement('button');
-del.className='btn btn-danger';
-del.textContent='УСТГАХ';
+del.className='btn btn-danger';del.textContent='УСТГАХ';
 del.onclick=()=>deleteProduct(p.id);
-
 actions.append(edit,del);
-
-card.append(
-img,name,category,price,stock,count,status,actions
-);
-
+card.append(img,name,category,price,stock,count,status,actions);
 return card;
 }
 
 function renderProducts(){
-
-const list=$('productList');
-list.innerHTML='';
-
+const list=$('productList');list.innerHTML='';
 const term=$('search').value.toLowerCase();
 const category=$('filter').value;
-
 const filtered=products.filter(p=>
 String(p.name||'').toLowerCase().includes(term)&&
 (category==='all'||p.category===category)
 );
-
 if(!filtered.length){
-list.innerHTML=
-'<div class="empty">Бүтээгдэхүүн олдсонгүй.</div>';
+list.innerHTML='<div class="empty">Бүтээгдэхүүн олдсонгүй.</div>';
 return;
 }
-
 filtered.forEach(p=>list.append(makeProductCard(p)));
 }
 
 function renderRecent(){
-
-const list=$('recentProducts');
-list.innerHTML='';
-
+const list=$('recentProducts');list.innerHTML='';
 if(!products.length){
-list.innerHTML=
-'<div class="empty">Одоогоор бараа нэмээгүй байна.</div>';
+list.innerHTML='<div class="empty">Одоогоор бараа нэмээгүй байна.</div>';
 return;
 }
-
-products.slice(0,3).forEach(p=>
-list.append(makeProductCard(p))
-);
+products.slice(0,3).forEach(p=>list.append(makeProductCard(p)));
 }
 
 function clearPreviewUrls(){
-
 previewUrls.forEach(url=>URL.revokeObjectURL(url));
 previewUrls=[];
 }
 
 function renderPreviews(){
-
-const grid=$('previewGrid');
-grid.innerHTML='';
-
+const grid=$('previewGrid');grid.innerHTML='';
 const allCount=existingImages.length+selectedFiles.length;
-
 $('imageCount').textContent='Нийт '+allCount+' зураг';
-
 existingImages.forEach((url,index)=>{
-
-const item=document.createElement('div');
-item.className='preview-item';
-
-const img=document.createElement('img');
-img.src=url;
-
-const label=document.createElement('div');
-label.className='preview-label';
+const item=document.createElement('div');item.className='preview-item';
+const img=document.createElement('img');img.src=url;
+const label=document.createElement('div');label.className='preview-label';
 label.textContent='Хадгалсан зураг '+(index+1);
-
 const remove=document.createElement('button');
-remove.textContent='ХАСАХ';
-remove.type='button';
-
-remove.onclick=()=>{
-existingImages.splice(index,1);
-renderPreviews();
-};
-
-item.append(img,label,remove);
-grid.append(item);
+remove.textContent='ХАСАХ';remove.type='button';
+remove.onclick=()=>{existingImages.splice(index,1);renderPreviews();};
+item.append(img,label,remove);grid.append(item);
 });
-
 selectedFiles.forEach((file,index)=>{
-
-const item=document.createElement('div');
-item.className='preview-item';
-
+const item=document.createElement('div');item.className='preview-item';
 const img=document.createElement('img');
-const url=URL.createObjectURL(file);
-previewUrls.push(url);
-img.src=url;
-
-const label=document.createElement('div');
-label.className='preview-label';
+const url=URL.createObjectURL(file);previewUrls.push(url);img.src=url;
+const label=document.createElement('div');label.className='preview-label';
 label.textContent=file.name;
-
 const remove=document.createElement('button');
-remove.textContent='ХАСАХ';
-remove.type='button';
-
-remove.onclick=()=>{
-selectedFiles.splice(index,1);
-renderPreviews();
-};
-
-item.append(img,label,remove);
-grid.append(item);
+remove.textContent='ХАСАХ';remove.type='button';
+remove.onclick=()=>{selectedFiles.splice(index,1);renderPreviews();};
+item.append(img,label,remove);grid.append(item);
 });
 }
 
 $('image').addEventListener('change',()=>{
-
 const files=Array.from($('image').files||[]);
-
 for(const file of files){
-
 if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-alert(file.name+' зураг JPG, PNG эсвэл WEBP биш байна.');
-continue;
+alert(file.name+' зураг JPG, PNG эсвэл WEBP биш байна.');continue;
 }
-
 if(file.size>5*1024*1024){
-alert(file.name+' зураг 5MB-аас их байна.');
-continue;
+alert(file.name+' зураг 5MB-аас их байна.');continue;
 }
-
 selectedFiles.push(file);
 }
-
 $('image').value='';
 renderPreviews();
 });
 
 $('productForm').addEventListener('submit',async e=>{
-
 e.preventDefault();
-
 const button=$('saveButton');
-button.disabled=true;
-button.textContent='ХАДГАЛЖ БАЙНА...';
-
+button.disabled=true;button.textContent='ХАДГАЛЖ БАЙНА...';
 try{
-
 const price=Number($('price').value);
-
-const sale=$('salePrice').value===''?
-null:Number($('salePrice').value);
-
+const sale=$('salePrice').value===''?null:Number($('salePrice').value);
 const stock=Number($('stock').value);
-
-if(
-price<0||
-stock<0||
-(sale!==null&&(sale<0||sale>price))
-){
+if(price<0||stock<0||(sale!==null&&(sale<0||sale>price))){
 throw new Error('Үнэ, хямдрал, үлдэгдлээ шалгана уу.');
 }
-
 let imageUrls=[...existingImages];
-
 for(const file of selectedFiles){
-
 const ext=file.name.split('.').pop().toLowerCase();
 const path=crypto.randomUUID()+'.'+ext;
-
-const {error:uploadError}=await db.storage
-.from('shelash-products')
-.upload(path,file);
-
+const {error:uploadError}=await db.storage.from('shelash-products').upload(path,file);
 if(uploadError)throw uploadError;
-
-const publicUrl=db.storage
-.from('shelash-products')
-.getPublicUrl(path).data.publicUrl;
-
+const publicUrl=db.storage.from('shelash-products').getPublicUrl(path).data.publicUrl;
 imageUrls.push(publicUrl);
 }
-
 const item={
-
 name:$('name').value.trim(),
-
 category:$('category').value,
-
 description:$('description').value.trim(),
-
-price,
-
-sale_price:sale,
-
-stock,
-
-image_urls:imageUrls,
-
-image_url:imageUrls[0]||null,
-
+price,sale_price:sale,stock,
+image_urls:imageUrls,image_url:imageUrls[0]||null,
 is_active:$('isActive').checked,
-
 updated_at:new Date().toISOString()
-
 };
-
 if(editingId){
-
-const {error}=await db.from('products')
-.update(item)
-.eq('id',editingId);
-
+const {error}=await db.from('products').update(item).eq('id',editingId);
 if(error)throw error;
-
 }else{
-
-const {error}=await db.from('products')
-.insert(item);
-
+const {error}=await db.from('products').insert(item);
 if(error)throw error;
 }
-
 resetForm();
-
 await loadProducts();
-
 showMessage('Амжилттай хадгаллаа!','var(--green)');
-
 }catch(error){
-
 showMessage('Алдаа: '+error.message,'var(--red)');
-
 }finally{
-
 button.disabled=false;
-
-button.textContent=editingId?
-'ӨӨРЧЛӨЛТ ХАДГАЛАХ':
-'БҮТЭЭГДЭХҮҮН ХАДГАЛАХ';
+button.textContent=editingId?'ӨӨРЧЛӨЛТ ХАДГАЛАХ':'БҮТЭЭГДЭХҮҮН ХАДГАЛАХ';
 }
 });
 
 function editProduct(id){
-
-const p=products.find(x=>x.id===id);
-if(!p)return;
-
-editingId=id;
-
-existingImages=getImages(p).slice();
-selectedFiles=[];
-
+const p=products.find(x=>x.id===id);if(!p)return;
+editingId=id;existingImages=getImages(p).slice();selectedFiles=[];
 clearPreviewUrls();
-
 $('name').value=p.name;
 $('category').value=p.category;
 $('description').value=p.description||'';
@@ -1257,78 +656,282 @@ $('price').value=p.price;
 $('salePrice').value=p.sale_price??'';
 $('stock').value=p.stock;
 $('isActive').checked=p.is_active;
-
 $('formHeading').textContent='Бараа засах';
-
 $('saveButton').textContent='ӨӨРЧЛӨЛТ ХАДГАЛАХ';
-
 $('cancelButton').classList.remove('hidden');
-
-renderPreviews();
-
-showPage('add');
-
+renderPreviews();showPage('add');
 window.scrollTo({top:0,behavior:'smooth'});
 }
 
 async function deleteProduct(id){
-
-const p=products.find(x=>x.id===id);
-if(!p)return;
-
+const p=products.find(x=>x.id===id);if(!p)return;
 if(!confirm('"'+p.name+'" барааг устгах уу?'))return;
-
-const {error}=await db.from('products')
-.delete()
-.eq('id',id);
-
-if(error){
-alert(error.message);
-return;
-}
-
+const {error}=await db.from('products').delete().eq('id',id);
+if(error){alert(error.message);return;}
 await loadProducts();
 }
 
 function resetForm(){
-
-editingId=null;
-existingImages=[];
-selectedFiles=[];
-
+editingId=null;existingImages=[];selectedFiles=[];
 clearPreviewUrls();
-
 $('productForm').reset();
-
 $('previewGrid').innerHTML='';
 $('imageCount').textContent='';
-
 $('formHeading').textContent='Шинэ бараа нэмэх';
-
 $('saveButton').textContent='БҮТЭЭГДЭХҮҮН ХАДГАЛАХ';
-
 $('cancelButton').classList.add('hidden');
-
 $('formMessage').textContent='';
 }
 
-db.auth.onAuthStateChange(event=>{
+/* ORDER MANAGEMENT */
 
-if(event==='SIGNED_OUT'){
-showLogin();
+function formatMoney(value){
+return Number(value||0).toLocaleString('mn-MN')+' ₮';
 }
+
+function formatDate(value){
+if(!value)return '—';
+const date=new Date(value);
+if(Number.isNaN(date.getTime()))return '—';
+return date.toLocaleString('mn-MN',{
+year:'numeric',month:'2-digit',day:'2-digit',
+hour:'2-digit',minute:'2-digit'
+});
+}
+
+function statusLabel(value){
+return orderStatuses.find(s=>s.value===value)?.label||value||'—';
+}
+
+function paymentLabel(value){
+return paymentStatuses.find(s=>s.value===value)?.label||value||'—';
+}
+
+async function loadOrders(){
+$('orderList').innerHTML='<tr><td colspan="8" class="empty">Захиалга уншиж байна...</td></tr>';
+$('orderMessage').textContent='';
+const {data,error}=await db.from('orders')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(error){
+$('orderList').innerHTML='';
+$('orderMessage').style.color='var(--red)';
+$('orderMessage').textContent='Захиалга уншихад алдаа гарлаа: '+error.message;
+return;
+}
+
+orders=data||[];
+$('totalOrders').textContent=orders.length;
+$('pendingOrders').textContent=orders.filter(o=>o.status==='pending').length;
+const revenue=orders
+.filter(o=>o.status!=='cancelled')
+.reduce((sum,o)=>sum+Number(o.total_amount||0),0);
+$('orderRevenue').textContent=formatMoney(revenue);
+renderOrders();
+
+if(selectedOrderId){
+const selected=orders.find(o=>o.id===selectedOrderId);
+if(selected)showOrderDetail(selectedOrderId);
+else $('orderDetail').innerHTML='';
+}
+}
+
+function createOrderSelect(current,options,onChange){
+const select=document.createElement('select');
+select.className='order-select';
+options.forEach(option=>{
+const el=document.createElement('option');
+el.value=option.value;el.textContent=option.label;
+if(option.value===current)el.selected=true;
+select.append(el);
+});
+select.addEventListener('change',()=>onChange(select.value,select));
+return select;
+}
+
+function renderOrders(){
+const body=$('orderList');body.innerHTML='';
+const term=$('orderSearch').value.trim().toLowerCase();
+const filter=$('orderFilter').value;
+
+const filtered=orders.filter(o=>{
+const searchText=[
+o.order_number,o.customer_name,o.customer_phone,o.customer_email
+].join(' ').toLowerCase();
+return searchText.includes(term)&&(filter==='all'||o.status===filter);
+});
+
+if(!filtered.length){
+body.innerHTML='<tr><td colspan="8" class="empty">Одоогоор захиалга олдсонгүй.</td></tr>';
+return;
+}
+
+filtered.forEach(order=>{
+const tr=document.createElement('tr');
+
+const number=document.createElement('td');
+number.className='order-number';
+number.textContent='#'+(order.order_number??String(order.id).slice(0,8));
+
+const customer=document.createElement('td');
+customer.textContent=order.customer_name||'—';
+
+const phone=document.createElement('td');
+phone.textContent=order.customer_phone||'—';
+
+const date=document.createElement('td');
+date.textContent=formatDate(order.created_at);
+
+const total=document.createElement('td');
+total.className='order-total';
+total.textContent=formatMoney(order.total_amount);
+
+const statusCell=document.createElement('td');
+statusCell.append(createOrderSelect(order.status,orderStatuses,
+(value,select)=>updateOrderField(order.id,'status',value,select)));
+
+const paymentCell=document.createElement('td');
+paymentCell.append(createOrderSelect(order.payment_status,paymentStatuses,
+(value,select)=>updateOrderField(order.id,'payment_status',value,select)));
+
+const detailCell=document.createElement('td');
+const detailButton=document.createElement('button');
+detailButton.className='btn btn-light';
+detailButton.textContent='ХАРАХ';
+detailButton.onclick=()=>showOrderDetail(order.id);
+detailCell.append(detailButton);
+
+tr.append(number,customer,phone,date,total,statusCell,paymentCell,detailCell);
+body.append(tr);
+});
+}
+
+async function updateOrderField(orderId,field,value,select){
+select.disabled=true;
+$('orderMessage').style.color='var(--muted)';
+$('orderMessage').textContent='Өөрчлөлт хадгалж байна...';
+
+const updateData={};
+updateData[field]=value;
+updateData.updated_at=new Date().toISOString();
+
+const {error}=await db.from('orders').update(updateData).eq('id',orderId);
+
+if(error){
+$('orderMessage').style.color='var(--red)';
+$('orderMessage').textContent='Хадгалахад алдаа гарлаа: '+error.message;
+select.disabled=false;
+await loadOrders();
+return;
+}
+
+$('orderMessage').style.color='var(--green)';
+$('orderMessage').textContent='Захиалгын мэдээлэл амжилттай шинэчлэгдлээ.';
+await loadOrders();
+}
+
+async function showOrderDetail(orderId){
+selectedOrderId=orderId;
+const order=orders.find(o=>o.id===orderId);
+if(!order)return;
+
+const container=$('orderDetail');
+container.innerHTML='<div class="order-detail">Дэлгэрэнгүй мэдээлэл уншиж байна...</div>';
+
+const {data:items,error}=await db.from('order_items')
+.select('*')
+.eq('order_id',orderId);
+
+if(error){
+container.innerHTML='';
+$('orderMessage').style.color='var(--red)';
+$('orderMessage').textContent='Захиалгын бараа уншихад алдаа гарлаа: '+error.message;
+return;
+}
+
+const box=document.createElement('div');
+box.className='order-detail';
+
+const heading=document.createElement('h3');
+heading.textContent='Захиалга #'+(order.order_number??String(order.id).slice(0,8));
+box.append(heading);
+
+const grid=document.createElement('div');
+grid.className='detail-grid';
+
+const fields=[
+['Хэрэглэгч',order.customer_name],
+['Утас',order.customer_phone],
+['И-мэйл',order.customer_email],
+['Хүргэлтийн хаяг',order.customer_address],
+['Захиалсан огноо',formatDate(order.created_at)],
+['Захиалгын төлөв',statusLabel(order.status)],
+['Төлбөрийн төлөв',paymentLabel(order.payment_status)],
+['Нийт дүн',formatMoney(order.total_amount)],
+['Нэмэлт тэмдэглэл',order.notes]
+];
+
+fields.forEach(([label,value])=>{
+const item=document.createElement('div');
+item.className='detail-box';
+const l=document.createElement('div');
+l.className='detail-label';l.textContent=label;
+const v=document.createElement('div');
+v.className='detail-value';v.textContent=value||'—';
+item.append(l,v);grid.append(item);
+});
+box.append(grid);
+
+const itemHeading=document.createElement('h3');
+itemHeading.textContent='Захиалсан бүтээгдэхүүн';
+box.append(itemHeading);
+
+if(!items||!items.length){
+const empty=document.createElement('p');
+empty.className='empty';
+empty.textContent='Энэ захиалгад бүтээгдэхүүний мэдээлэл алга байна.';
+box.append(empty);
+}else{
+const table=document.createElement('table');
+table.className='item-list';
+items.forEach(item=>{
+const tr=document.createElement('tr');
+const name=document.createElement('td');
+name.textContent=item.product_name||'Бүтээгдэхүүн';
+const quantity=document.createElement('td');
+quantity.textContent='Тоо: '+Number(item.quantity||0);
+const unit=document.createElement('td');
+unit.textContent=formatMoney(item.unit_price);
+const subtotal=document.createElement('td');
+subtotal.textContent=formatMoney(item.subtotal);
+tr.append(name,quantity,unit,subtotal);
+table.append(tr);
+});
+box.append(table);
+}
+
+const close=document.createElement('button');
+close.className='btn btn-light';
+close.style.marginTop='18px';
+close.textContent='ХААХ';
+close.onclick=()=>{
+selectedOrderId=null;
+container.innerHTML='';
+};
+box.append(close);
+container.innerHTML='';
+container.append(box);
+}
+
+db.auth.onAuthStateChange(event=>{
+if(event==='SIGNED_OUT')showLogin();
 });
 
 (async()=>{
-
 const {data:{session}}=await db.auth.getSession();
-
-if(session){
-await checkAdmin();
-}
-
+if(session)await checkAdmin();
 })();
 </script>
-
 </body>
 </html>
