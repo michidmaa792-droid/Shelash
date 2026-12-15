@@ -932,6 +932,98 @@ if(event==='SIGNED_OUT')showLogin();
 const {data:{session}}=await db.auth.getSession();
 if(session)await checkAdmin();
 })();
+  
+// ХОТ, АЙМАГ СОНГОХ ҮЕД ХАЯГИЙН ТАЛБАР ӨӨРЧЛӨГДӨНӨ
+
+const citySelect = document.getElementById('customerCity');
+const ubAddress = document.getElementById('ubAddress');
+const aimagAddress = document.getElementById('aimagAddress');
+const districtSelect = document.getElementById('customerDistrict');
+const khorooInput = document.getElementById('customerKhoroo');
+const soumSelect = document.getElementById('customerSoum');
+const phoneInput = document.getElementById('customerPhone');
+
+let allSoums = [];
+
+async function loadSoumData() {
+  try {
+    const response = await fetch(
+      'https://raw.githubusercontent.com/open-admin-data/mongolia-administrative-divisions/master/data/all-soum.json'
+    );
+
+    if (!response.ok) throw new Error('Сумдын мэдээлэл татагдсангүй.');
+
+    allSoums = await response.json();
+  } catch (error) {
+    console.error('Soum data error:', error);
+    soumSelect.innerHTML =
+      '<option value="">Сумдын мэдээлэл ачаалсангүй</option>';
+  }
+}
+
+citySelect.addEventListener('change', async () => {
+  const city = citySelect.value;
+
+  ubAddress.style.display = 'none';
+  aimagAddress.style.display = 'none';
+
+  districtSelect.required = false;
+  khorooInput.required = false;
+  soumSelect.required = false;
+
+  districtSelect.value = '';
+  khorooInput.value = '';
+  soumSelect.value = '';
+
+  if (!city) return;
+
+  if (city === 'Улаанбаатар хот') {
+    ubAddress.style.display = 'block';
+    districtSelect.required = true;
+    khorooInput.required = true;
+    return;
+  }
+
+  aimagAddress.style.display = 'block';
+  soumSelect.required = true;
+
+  if (!allSoums.length) {
+    await loadSoumData();
+  }
+
+  const aimagName = city.replace(' аймаг', '').trim();
+
+  const filteredSoums = allSoums
+    .filter(item => item.parent?.name?.local === aimagName)
+    .sort((a, b) =>
+      a.name.local.localeCompare(b.name.local, 'mn')
+    );
+
+  soumSelect.innerHTML =
+    '<option value="">Сумаа сонгоно уу</option>';
+
+  filteredSoums.forEach(item => {
+    const option = document.createElement('option');
+    option.value = item.name.local;
+    option.textContent = item.name.local + ' сум';
+    soumSelect.appendChild(option);
+  });
+
+  if (!filteredSoums.length) {
+    soumSelect.innerHTML =
+      '<option value="">Сум олдсонгүй</option>';
+  }
+});
+
+// Утасны дугаар зөвхөн 8 цифр байна
+phoneInput.addEventListener('input', () => {
+  phoneInput.value = phoneInput.value
+    .replace(/\D/g, '')
+    .slice(0, 8);
+});
+
+// Хуудас нээгдэхэд сумдын мэдээллийг бэлдэнэ
+loadSoumData();
 </script>
 </body>
 </html>
