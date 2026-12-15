@@ -831,6 +831,25 @@ $('orderMessage').textContent='Захиалгын мэдээлэл амжилт�
 await loadOrders();
 }
 
+const updateData={};
+updateData[field]=value;
+updateData.updated_at=new Date().toISOString();
+
+const {error}=await db.from('orders').update(updateData).eq('id',orderId);
+
+if(error){
+$('orderMessage').style.color='var(--red)';
+$('orderMessage').textContent='Хадгалахад алдаа гарлаа: '+error.message;
+select.disabled=false;
+await loadOrders();
+return;
+}
+
+$('orderMessage').style.color='var(--green)';
+$('orderMessage').textContent='Захиалгын мэдээлэл амжилттай шинэчлэгдлээ.';
+await loadOrders();
+}
+
 async function showOrderDetail(orderId){
 selectedOrderId=orderId;
 const order=orders.find(o=>o.id===orderId);
