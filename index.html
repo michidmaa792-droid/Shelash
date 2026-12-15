@@ -6,40 +6,64 @@
 <title>SHELASH | Beauty Store</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{
-  --pink:#E8C9C6;--rose:#B87978;--burgundy:#75434A;--cream:#FAF5EF;
-  --beige:#F0E5DA;--dark:#49372D;--muted:#9C8276;--white:#FFFEFC;--line:#E9D9CF;
+  --pink:#E8C9C6;--rose:#B87978;--burgundy:#75434A;
+  --cream:#FAF5EF;--beige:#F0E5DA;--dark:#49372D;
+  --muted:#9C8276;--white:#FFFEFC;--line:#E9D9CF;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
-html{scroll-behavior:smooth}
 body{background:var(--cream);color:var(--dark)}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-header{background:var(--white);padding:17px 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header{
+  background:var(--white);padding:17px 6%;display:flex;
+  align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20
+}
 .logo{font-size:27px;letter-spacing:6px;font-weight:800;color:var(--burgundy)}
 .logo-sub{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:4px}
-.header-actions{display:flex;gap:12px;align-items:center}
-.header-btn{border:1px solid var(--line);background:var(--cream);color:var(--burgundy);padding:11px 17px;border-radius:30px;font-size:12px;font-weight:600}
-.hero{min-height:420px;padding:75px 8%;display:flex;align-items:center;background:linear-gradient(110deg,#F1DEDA,#F8EEE7 60%,#E9D5CA)}
+.header-btn{
+  border:1px solid var(--line);background:var(--cream);
+  color:var(--burgundy);padding:11px 17px;border-radius:30px;
+  font-size:12px;font-weight:600
+}
+.hero{
+  min-height:420px;padding:75px 8%;display:flex;align-items:center;
+  background:linear-gradient(110deg,#F1DEDA,#F8EEE7 60%,#E9D5CA)
+}
 .hero-content{max-width:580px}
 .hero-small{font-size:10px;letter-spacing:4px;color:var(--burgundy);margin-bottom:20px}
 .hero h1{font-size:clamp(36px,6vw,62px);line-height:1.12;color:var(--burgundy);letter-spacing:-2px}
 .hero p{font-size:14px;line-height:1.9;color:#80685F;margin:20px 0 27px}
-.hero-btn{background:var(--burgundy);color:white;border:0;padding:15px 28px;border-radius:4px;font-size:11px;letter-spacing:1px;font-weight:700}
+.hero-btn{
+  background:var(--burgundy);color:white;border:0;padding:15px 28px;
+  border-radius:4px;font-size:11px;letter-spacing:1px;font-weight:700
+}
 main{max-width:1250px;margin:auto;padding:55px 5%}
 .section-heading{text-align:center;margin-bottom:30px}
 .section-heading small{font-size:10px;letter-spacing:3px;color:var(--rose)}
 .section-heading h2{font-size:29px;color:var(--burgundy);margin-top:10px}
 .categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:30px}
-.category-btn{border:1px solid var(--line);background:var(--white);color:var(--burgundy);padding:12px 18px;border-radius:30px;font-size:11px;font-weight:600}
+.category-btn{
+  border:1px solid var(--line);background:var(--white);
+  color:var(--burgundy);padding:12px 18px;border-radius:30px;
+  font-size:11px;font-weight:600
+}
 .category-btn.active,.category-btn:hover{background:var(--burgundy);color:white}
 .search{max-width:420px;margin:0 auto 28px}
-.search input{width:100%;padding:14px 17px;border:1px solid var(--line);border-radius:30px;background:var(--white);outline:none;font-size:12px}
+.search input{
+  width:100%;padding:14px 17px;border:1px solid var(--line);
+  border-radius:30px;background:var(--white);outline:none;font-size:12px
+}
 .product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px}
 .product-card{background:var(--white);border:1px solid var(--line);border-radius:9px;overflow:hidden;min-width:0}
 .product-photo{width:100%;height:260px;object-fit:cover;background:var(--beige);display:block}
-.no-photo{height:260px;background:var(--beige);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.no-photo{
+  height:260px;background:var(--beige);display:flex;
+  align-items:center;justify-content:center;color:var(--muted);font-size:12px
+}
 .product-info{padding:17px}
 .product-category{font-size:9px;letter-spacing:1px;color:var(--muted)}
 .product-name{font-size:14px;font-weight:700;margin:9px 0;color:var(--dark)}
@@ -48,49 +72,58 @@ main{max-width:1250px;margin:auto;padding:55px 5%}
 .price{font-size:15px;font-weight:800;color:var(--burgundy)}
 .old-price{font-size:11px;color:#B9A99A;text-decoration:line-through}
 .stock{font-size:10px;color:var(--muted);margin-bottom:12px}
-.add-btn{width:100%;padding:12px;border:0;background:var(--burgundy);color:white;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px}
+.add-btn{
+  width:100%;padding:12px;border:0;background:var(--burgundy);
+  color:white;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px
+}
 .add-btn:disabled{background:#B8AAA2;cursor:not-allowed}
 .empty{grid-column:1/-1;text-align:center;padding:55px 10px;color:var(--muted);font-size:13px}
 .about{margin-top:65px;background:#F0E3DC;padding:45px 25px;text-align:center;border-radius:8px}
 .about h2{font-size:25px;color:var(--burgundy);margin-bottom:12px}
 .about p{font-size:12px;line-height:1.9;color:#80685F;max-width:600px;margin:auto}
 footer{background:var(--burgundy);color:#F8EDE7;text-align:center;padding:35px 15px;font-size:10px;letter-spacing:2px}
-
-/* CART PANEL */
-.overlay{display:none;position:fixed;inset:0;background:rgba(40,25,25,.48);z-index:50;justify-content:flex-end}
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(40,25,25,.48);
+  z-index:50;justify-content:flex-end
+}
 .overlay.open{display:flex}
-.cart-panel{width:min(100%,520px);background:var(--white);height:100%;overflow-y:auto;padding:25px 28px 35px;box-shadow:-8px 0 30px rgba(40,25,25,.08)}
-.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;position:sticky;top:-25px;background:var(--white);padding:5px 0 15px;z-index:2}
+.cart-panel{width:100%;max-width:470px;background:var(--white);height:100%;overflow-y:auto;padding:25px}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
 .cart-head h2{font-size:22px;color:var(--burgundy)}
-.close-btn{border:0;background:none;font-size:27px;color:var(--burgundy);padding:0 4px}
+.close-btn{border:0;background:none;font-size:27px;color:var(--burgundy)}
 .cart-item{display:grid;grid-template-columns:75px 1fr;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}
 .cart-item img{width:75px;height:85px;object-fit:cover;background:var(--beige)}
 .cart-item h3{font-size:12px;margin-bottom:7px}
 .cart-item p{font-size:12px;color:var(--burgundy);font-weight:700}
 .quantity{display:flex;align-items:center;gap:12px;margin-top:10px}
-.quantity button{width:28px;height:28px;border:1px solid var(--line);background:var(--cream);border-radius:5px;color:var(--burgundy)}
+.quantity button{
+  width:26px;height:26px;border:1px solid var(--line);
+  background:var(--cream);border-radius:4px;color:var(--burgundy)
+}
 .remove-btn{border:0;background:none;color:var(--rose);font-size:10px;margin-left:8px}
-.cart-total{display:flex;justify-content:space-between;padding:22px 0;font-size:16px;font-weight:800;color:var(--burgundy);border-bottom:1px solid var(--line)}
-.checkout-title{font-size:17px;margin:22px 0 16px;color:var(--burgundy)}
+.cart-total{display:flex;justify-content:space-between;padding:22px 0;font-size:16px;font-weight:800;color:var(--burgundy)}
+.checkout-title{font-size:17px;margin:15px 0;color:var(--burgundy)}
 .form-group{margin-bottom:14px}
 .form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:7px}
-.form-group input,.form-group textarea,.form-group select{width:100%;border:1px solid var(--line);background:#FFFEFC;border-radius:6px;padding:12px;font-size:13px;outline:none;color:var(--dark);min-height:43px}
-.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(184,121,120,.10)}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;border:1px solid var(--line);background:#FFFEFC;
+  border-radius:5px;padding:12px;font-size:12px;outline:none;color:var(--dark)
+}
 .form-group textarea{min-height:75px;resize:vertical}
-.address-section{padding:13px;background:#FBF6F1;border:1px solid var(--line);border-radius:7px;margin:4px 0 15px}
-.checkout-btn{width:100%;padding:15px;border:0;background:var(--burgundy);color:white;font-size:11px;font-weight:700;letter-spacing:1px;border-radius:4px}
-.checkout-btn:disabled{opacity:.55;cursor:not-allowed}
-.cart-empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:13px}
-.message{font-size:12px;line-height:1.7;margin-top:12px;overflow-wrap:anywhere}
+.checkout-btn{
+  width:100%;padding:15px;border:0;background:var(--burgundy);
+  color:white;font-size:11px;font-weight:700;letter-spacing:1px;border-radius:4px
+}
+.checkout-btn:disabled{opacity:.6;cursor:not-allowed}
+.cart-empty{text-align:center;padding:35px 10px;color:var(--muted);font-size:13px}
+.message{font-size:12px;line-height:1.7;margin-top:12px;white-space:pre-wrap}
+.address-box{padding:13px;background:#FAF5EF;border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
 @media(max-width:750px){
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .product-photo,.no-photo{height:180px}
   .product-info{padding:12px}
   .hero{min-height:350px;padding:55px 7%}
   main{padding:40px 4%}
-}
-@media(max-width:520px){
-  .cart-panel{width:100%;padding:20px 18px 30px}
 }
 @media(max-width:430px){
   .logo{font-size:22px;letter-spacing:4px}
@@ -99,16 +132,20 @@ footer{background:var(--burgundy);color:#F8EDE7;text-align:center;padding:35px 1
   .product-grid{gap:9px}
   .product-photo,.no-photo{height:155px}
   .product-name{font-size:12px}
-  .hero h1{font-size:38px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div><div class="logo">SHELASH</div><div class="logo-sub">THE ART OF LASHES</div></div>
-  <div class="header-actions">
-    <button class="header-btn" type="button" onclick="openCart()">♡ САГС (<span id="cartCount">0</span>)</button>
+  <div>
+    <div class="logo">SHELASH</div>
+    <div class="logo-sub">THE ART OF LASHES</div>
   </div>
+  <button class="header-btn" onclick="openCart()">
+    ♡ САГС (<span id="cartCount">0</span>)
+  </button>
 </header>
 
 <section class="hero">
@@ -116,133 +153,200 @@ footer{background:var(--burgundy);color:#F8EDE7;text-align:center;padding:35px 1
     <div class="hero-small">WELCOME TO SHELASH BEAUTY</div>
     <h1>Өөрийн гоо үзэсгэлэнг тодруул.</h1>
     <p>Өдөр бүр өөртөө итгэлтэй, үзэсгэлэнтэй мэдрэмжийг. Таны хүссэн төрхөд тохирох сормуусны сонголт.</p>
-    <button class="hero-btn" type="button" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">ДЭЛГҮҮР ҮЗЭХ</button>
+    <button class="hero-btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+      ДЭЛГҮҮР ҮЗЭХ
+    </button>
   </div>
 </section>
 
 <main id="shop">
-  <div class="section-heading"><small>OUR COLLECTION</small><h2>Бүтээгдэхүүний цуглуулга</h2></div>
-  <div class="categories">
-    <button class="category-btn active" type="button" onclick="setCategory('all',this)">Бүгд</button>
-    <button class="category-btn" type="button" onclick="setCategory('Magnetic Lashes',this)">Magnetic Lashes</button>
-    <button class="category-btn" type="button" onclick="setCategory('Glue-free Lashes',this)">Glue-free Lashes</button>
-    <button class="category-btn" type="button" onclick="setCategory('Дагалдах хэрэгсэл',this)">Дагалдах хэрэгсэл</button>
+  <div class="section-heading">
+    <small>OUR COLLECTION</small>
+    <h2>Бүтээгдэхүүний цуглуулга</h2>
   </div>
-  <div class="search"><input id="searchInput" type="search" placeholder="Бүтээгдэхүүн хайх..." oninput="renderProducts()"></div>
-  <div id="productGrid" class="product-grid"><div class="empty">Бүтээгдэхүүн ачаалж байна...</div></div>
+
+  <div class="categories">
+    <button class="category-btn active" onclick="setCategory('all',this)">Бүгд</button>
+    <button class="category-btn" onclick="setCategory('Magnetic Lashes',this)">Magnetic Lashes</button>
+    <button class="category-btn" onclick="setCategory('Glue-free Lashes',this)">Glue-free Lashes</button>
+    <button class="category-btn" onclick="setCategory('Дагалдах хэрэгсэл',this)">Дагалдах хэрэгсэл</button>
+  </div>
+
+  <div class="search">
+    <input id="searchInput" placeholder="Бүтээгдэхүүн хайх..." oninput="renderProducts()">
+  </div>
+
+  <div id="productGrid" class="product-grid">
+    <div class="empty">Бүтээгдэхүүн ачаалж байна...</div>
+  </div>
+
   <section class="about">
     <h2>SHELASH BEAUTY</h2>
     <p>Өөртөө цавуутай сормуус. Өдөр тутмын энгийн төрхөөс онцгой мөч хүртэл таны гоо үзэсгэлэнг тодотгох сонголт.</p>
   </section>
 </main>
 
-<footer>SHELASH · THE ART OF LASHES<p style="margin-top:12px;letter-spacing:1px">© 2026 SHELASH BEAUTY</p></footer>
+<footer>
+  SHELASH · THE ART OF LASHES
+  <p style="margin-top:12px;letter-spacing:1px">© 2026 SHELASH BEAUTY</p>
+</footer>
 
 <div class="overlay" id="cartOverlay" onclick="overlayClose(event)">
-  <div class="cart-panel" role="dialog" aria-modal="true" aria-label="Таны сагс">
-    <div class="cart-head"><h2>Таны сагс</h2><button class="close-btn" type="button" aria-label="Хаах" onclick="closeCart()">×</button></div>
+  <div class="cart-panel">
+    <div class="cart-head">
+      <h2>Таны сагс</h2>
+      <button class="close-btn" onclick="closeCart()">×</button>
+    </div>
+
     <div id="cartItems"></div>
     <div id="cartSummary"></div>
 
     <h3 class="checkout-title">Захиалгын мэдээлэл</h3>
+
     <form id="checkoutForm">
-      <div class="form-group"><label for="customerName">Таны нэр *</label><input id="customerName" required maxlength="100" autocomplete="name" placeholder="Нэрээ оруулна уу"></div>
-      <div class="form-group"><label for="customerPhone">Утасны дугаар * (8 оронтой)</label><input id="customerPhone" required type="tel" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="tel" placeholder="Жишээ: 99112233"></div>
       <div class="form-group">
-        <label for="customerCity">Хот / Аймаг *</label>
+        <label>Таны нэр *</label>
+        <input id="customerName" required maxlength="100" placeholder="Нэрээ оруулна уу">
+      </div>
+
+      <div class="form-group">
+        <label>Утасны дугаар * (8 оронтой)</label>
+        <input id="customerPhone" required type="tel" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="Жишээ: 99112233">
+      </div>
+
+      <div class="form-group">
+        <label>Хот / Аймаг *</label>
         <select id="customerCity" required>
           <option value="">Сонгоно уу</option>
           <option value="Улаанбаатар хот">Улаанбаатар хот</option>
-          <option>Архангай аймаг</option><option>Баян-Өлгий аймаг</option><option>Баянхонгор аймаг</option>
-          <option>Булган аймаг</option><option>Говь-Алтай аймаг</option><option>Говьсүмбэр аймаг</option>
-          <option>Дархан-Уул аймаг</option><option>Дорноговь аймаг</option><option>Дорнод аймаг</option>
-          <option>Дундговь аймаг</option><option>Завхан аймаг</option><option>Орхон аймаг</option>
-          <option>Өвөрхангай аймаг</option><option>Өмнөговь аймаг</option><option>Сүхбаатар аймаг</option>
-          <option>Сэлэнгэ аймаг</option><option>Төв аймаг</option><option>Увс аймаг</option>
-          <option>Ховд аймаг</option><option>Хөвсгөл аймаг</option><option>Хэнтий аймаг</option>
+          <option>Архангай аймаг</option>
+          <option>Баян-Өлгий аймаг</option>
+          <option>Баянхонгор аймаг</option>
+          <option>Булган аймаг</option>
+          <option>Говь-Алтай аймаг</option>
+          <option>Говьсүмбэр аймаг</option>
+          <option>Дархан-Уул аймаг</option>
+          <option>Дорноговь аймаг</option>
+          <option>Дорнод аймаг</option>
+          <option>Дундговь аймаг</option>
+          <option>Завхан аймаг</option>
+          <option>Орхон аймаг</option>
+          <option>Өвөрхангай аймаг</option>
+          <option>Өмнөговь аймаг</option>
+          <option>Сүхбаатар аймаг</option>
+          <option>Сэлэнгэ аймаг</option>
+          <option>Төв аймаг</option>
+          <option>Увс аймаг</option>
+          <option>Ховд аймаг</option>
+          <option>Хөвсгөл аймаг</option>
+          <option>Хэнтий аймаг</option>
         </select>
       </div>
 
-      <div id="ubAddress" class="address-section" hidden>
-        <div class="form-group"><label for="customerDistrict">Дүүрэг *</label>
+      <div id="ubAddress" class="address-box" style="display:none">
+        <div class="form-group">
+          <label>Дүүрэг *</label>
           <select id="customerDistrict">
             <option value="">Дүүргээ сонгоно уу</option>
-            <option>Багануур дүүрэг</option><option>Багахангай дүүрэг</option><option>Баянгол дүүрэг</option>
-            <option>Баянзүрх дүүрэг</option><option>Налайх дүүрэг</option><option>Сонгинохайрхан дүүрэг</option>
-            <option>Сүхбаатар дүүрэг</option><option>Хан-Уул дүүрэг</option><option>Чингэлтэй дүүрэг</option>
+            <option>Багануур дүүрэг</option>
+            <option>Багахангай дүүрэг</option>
+            <option>Баянгол дүүрэг</option>
+            <option>Баянзүрх дүүрэг</option>
+            <option>Налайх дүүрэг</option>
+            <option>Сонгинохайрхан дүүрэг</option>
+            <option>Сүхбаатар дүүрэг</option>
+            <option>Хан-Уул дүүрэг</option>
+            <option>Чингэлтэй дүүрэг</option>
           </select>
         </div>
-        <div class="form-group" style="margin-bottom:0"><label for="customerKhoroo">Хороо *</label><input id="customerKhoroo" maxlength="50" placeholder="Жишээ: 5-р хороо"></div>
+
+        <div class="form-group">
+          <label>Хороо *</label>
+          <input id="customerKhoroo" maxlength="50" placeholder="Жишээ: 5-р хороо">
+        </div>
+
+        <div class="form-group">
+          <label>Байрны дугаар *</label>
+          <input id="customerBuilding" maxlength="50" placeholder="Жишээ: 45-р байр">
+        </div>
+
+        <div class="form-group">
+          <label>Орц *</label>
+          <input id="customerEntrance" maxlength="30" placeholder="Жишээ: 2-р орц">
+        </div>
+
+        <div class="form-group">
+          <label>Тоот *</label>
+          <input id="customerApartment" maxlength="30" placeholder="Жишээ: 35 тоот">
+        </div>
       </div>
 
-      <div id="aimagAddress" class="address-section" hidden>
-        <div class="form-group" style="margin-bottom:0"><label for="customerSoum">Сум *</label><select id="customerSoum"><option value="">Эхлээд аймгаа сонгоно уу</option></select></div>
+      <div id="aimagAddress" class="address-box" style="display:none">
+        <div class="form-group">
+          <label>Сум *</label>
+          <select id="customerSoum">
+            <option value="">Эхлээд аймгаа сонгоно уу</option>
+          </select>
+        </div>
       </div>
 
-      <div class="form-group"><label for="couponCode">Купоны код (заавал биш)</label><input id="couponCode" maxlength="50" placeholder="Купоны кодоо оруулна уу"></div>
-      <div class="form-group"><label for="customerEmail">И-мэйл (заавал биш)</label><input id="customerEmail" type="email" maxlength="150" autocomplete="email" placeholder="example@email.com"></div>
-      <div class="form-group"><label for="customerNotes">Нэмэлт тэмдэглэл</label><textarea id="customerNotes" maxlength="500" placeholder="Хүргэлтийн нэмэлт мэдээлэл..."></textarea></div>
+      <div class="form-group">
+        <label>Купоны код (заавал биш)</label>
+        <input id="couponCode" maxlength="50" placeholder="Купоны кодоо оруулна уу">
+      </div>
 
-      <button class="checkout-btn" id="checkoutButton" type="submit">ЗАХИАЛГА БАТАЛГААЖУУЛАХ</button>
-      <p id="checkoutMessage" class="message" aria-live="polite"></p>
-    </form>
-  </div>
-</div>
-      <div class="form-group"><label for="couponCode">Купоны код (заавал биш)</label><input id="couponCode" maxlength="50" autocomplete="off" placeholder="Купоны кодоо оруулна уу"></div>
-      <div class="form-group"><label for="customerEmail">И-мэйл (заавал биш)</label><input id="customerEmail" type="email" maxlength="150" autocomplete="email" placeholder="example@email.com"></div>
-      <div class="form-group"><label for="customerNotes">Нэмэлт тэмдэглэл</label><textarea id="customerNotes" maxlength="500" placeholder="Хүргэлтийн нэмэлт мэдээлэл..."></textarea></div>
-      <button class="checkout-btn" id="checkoutButton" type="submit">ЗАХИАЛГА БАТАЛГААЖУУЛАХ</button>
-      <p id="checkoutMessage" class="message" role="status" aria-live="polite"></p>
+      <div class="form-group">
+        <label>И-мэйл (заавал биш)</label>
+        <input id="customerEmail" type="email" maxlength="150" placeholder="example@email.com">
+      </div>
+
+      <div class="form-group">
+        <label>Нэмэлт тэмдэглэл</label>
+        <textarea id="customerNotes" maxlength="500" placeholder="Хүргэлтийн нэмэлт мэдээлэл..."></textarea>
+      </div>
+
+      <button class="checkout-btn" id="checkoutButton" type="submit">
+        ЗАХИАЛГА БАТАЛГААЖУУЛАХ
+      </button>
+      <p id="checkoutMessage" class="message"></p>
     </form>
   </div>
 </div>
 
 <script>
-'use strict';
-
 const SUPABASE_URL = 'https://sufmarahniilsfcyilbb.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_6O__9IEELFHQN27LY9RDCg_hkopCDmb';
-const ORDER_FUNCTION_NAME = 'Create-order';
-const SOUM_DATA_URL = 'https://raw.githubusercontent.com/open-admin-data/mongolia-administrative-divisions/master/data/all-soum.json';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let products = [];
 let cart = [];
 let activeCategory = 'all';
 let allSoums = [];
-let soumLoadPromise = null;
 
 const $ = id => document.getElementById(id);
-const citySelect = $('customerCity');
-const ubAddress = $('ubAddress');
-const aimagAddress = $('aimagAddress');
-const districtSelect = $('customerDistrict');
-const khorooInput = $('customerKhoroo');
-const soumSelect = $('customerSoum');
-const phoneInput = $('customerPhone');
-const checkoutForm = $('checkoutForm');
-const checkoutButton = $('checkoutButton');
-const checkoutMessage = $('checkoutMessage');
 
-function money(value) {
+function money(value){
   return Number(value || 0).toLocaleString('mn-MN') + ' ₮';
 }
 
-function productImages(product) {
-  if (Array.isArray(product.image_urls) && product.image_urls.length) return product.image_urls;
+function productImages(product){
+  if(Array.isArray(product.image_urls) && product.image_urls.length) return product.image_urls;
   return product.image_url ? [product.image_url] : [];
 }
 
-async function loadProducts() {
+async function loadProducts(){
   const grid = $('productGrid');
   grid.innerHTML = '<div class="empty">Бүтээгдэхүүн ачаалж байна...</div>';
 
-  const { data, error } = await db.from('products').select('*')
-    .eq('is_active', true).order('created_at', { ascending: false });
+  const {data,error} = await db.from('products')
+    .select('*')
+    .eq('is_active',true)
+    .order('created_at',{ascending:false});
 
-  if (error) {
-    console.error('Products load error:', error);
-    grid.innerHTML = '<div class="empty">Бүтээгдэхүүн ачаалахад алдаа гарлаа. Дахин ачаална уу.</div>';
+  if(error){
+    console.error(error);
+    grid.innerHTML = '<div class="empty">Бүтээгдэхүүн ачаалахад алдаа гарлаа.</div>';
     return;
   }
 
@@ -250,24 +354,26 @@ async function loadProducts() {
   renderProducts();
 }
 
-function setCategory(category, button) {
+function setCategory(category,button){
   activeCategory = category;
   document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
   button.classList.add('active');
   renderProducts();
 }
 
-function renderProducts() {
+function renderProducts(){
   const grid = $('productGrid');
-  const term = $('searchInput').value.trim().toLocaleLowerCase('mn');
+  const term = $('searchInput').value.trim().toLowerCase();
+
   const filtered = products.filter(p => {
-    const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
-    const searchable = [p.name, p.description, p.category].join(' ').toLocaleLowerCase('mn');
-    return matchesCategory && searchable.includes(term);
+    const categoryMatch = activeCategory === 'all' || p.category === activeCategory;
+    const searchMatch = String(p.name || '').toLowerCase().includes(term);
+    return categoryMatch && searchMatch;
   });
 
   grid.innerHTML = '';
-  if (!filtered.length) {
+
+  if(!filtered.length){
     grid.innerHTML = '<div class="empty">Одоогоор энэ ангилалд бүтээгдэхүүн алга байна.</div>';
     return;
   }
@@ -275,22 +381,17 @@ function renderProducts() {
   filtered.forEach(p => {
     const card = document.createElement('article');
     card.className = 'product-card';
+
     const images = productImages(p);
 
-    if (images.length) {
+    if(images.length){
       const img = document.createElement('img');
       img.className = 'product-photo';
       img.src = images[0];
       img.alt = p.name || 'SHELASH product';
-      img.loading = 'lazy';
-      img.onerror = () => {
-        const fallback = document.createElement('div');
-        fallback.className = 'no-photo';
-        fallback.textContent = 'SHELASH BEAUTY';
-        img.replaceWith(fallback);
-      };
+      img.onerror = () => {img.style.display='none';};
       card.append(img);
-    } else {
+    }else{
       const noPhoto = document.createElement('div');
       noPhoto.className = 'no-photo';
       noPhoto.textContent = 'SHELASH BEAUTY';
@@ -306,7 +407,7 @@ function renderProducts() {
 
     const name = document.createElement('h3');
     name.className = 'product-name';
-    name.textContent = p.name || 'Бүтээгдэхүүн';
+    name.textContent = p.name || '';
 
     const description = document.createElement('p');
     description.className = 'product-description';
@@ -314,12 +415,13 @@ function renderProducts() {
 
     const priceRow = document.createElement('div');
     priceRow.className = 'price-row';
+
     const price = document.createElement('span');
     price.className = 'price';
     price.textContent = money(p.sale_price ?? p.price);
     priceRow.append(price);
 
-    if (p.sale_price !== null && p.sale_price !== undefined && p.sale_price !== '') {
+    if(p.sale_price !== null && p.sale_price !== undefined && p.sale_price !== ''){
       const old = document.createElement('span');
       old.className = 'old-price';
       old.textContent = money(p.price);
@@ -332,286 +434,374 @@ function renderProducts() {
 
     const add = document.createElement('button');
     add.className = 'add-btn';
-    add.type = 'button';
     add.textContent = 'САГСАНД НЭМЭХ';
     add.onclick = () => addToCart(p.id);
 
-    info.append(category, name, description, priceRow, stock, add);
+    info.append(category,name,description,priceRow,stock,add);
     card.append(info);
     grid.append(card);
   });
 }
 
-function saveCart() {
-  try { localStorage.setItem('shelash_cart', JSON.stringify(cart)); }
-  catch (error) { console.warn('Cart storage unavailable:', error); }
+function saveCart(){
+  localStorage.setItem('shelash_cart',JSON.stringify(cart));
   updateCartCount();
 }
 
-function loadCart() {
-  try {
-    const stored = JSON.parse(localStorage.getItem('shelash_cart') || '[]');
-    cart = Array.isArray(stored) ? stored : [];
-  } catch (_) { cart = []; }
+function loadCart(){
+  try{
+    cart = JSON.parse(localStorage.getItem('shelash_cart') || '[]');
+    if(!Array.isArray(cart)) cart = [];
+  }catch(e){
+    cart = [];
+  }
 
-  cart = cart.filter(item => products.some(p => String(p.id) === String(item.id)))
-    .map(item => {
-      const p = products.find(x => String(x.id) === String(item.id));
-      const stock = Math.max(0, Number(p.stock) || 0);
-      return { id: p.id, quantity: Math.min(Math.max(1, Number(item.quantity) || 1), stock) };
-    }).filter(item => item.quantity > 0);
+  cart = cart.filter(item => products.some(p => String(p.id) === String(item.id)));
+
+  cart = cart.map(item => {
+    const p = products.find(x => String(x.id) === String(item.id));
+    return {
+      ...item,
+      quantity: Math.min(Math.max(1,Number(item.quantity)||1),Number(p.stock)||1)
+    };
+  });
 
   saveCart();
   renderCart();
 }
 
-function updateCartCount() {
-  $('cartCount').textContent = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+function updateCartCount(){
+  $('cartCount').textContent = cart.reduce((sum,item) => sum + Number(item.quantity||0),0);
 }
 
-function addToCart(id) {
+function addToCart(id){
   const product = products.find(p => String(p.id) === String(id));
-  if (!product) return;
+  if(!product) return;
+
   const existing = cart.find(item => String(item.id) === String(id));
 
-  if (existing) {
-    if (existing.quantity >= Number(product.stock)) {
+  if(existing){
+    if(existing.quantity >= Number(product.stock)){
       alert('Үлдэгдэл хүрэлцэхгүй байна.');
       return;
     }
-    existing.quantity += 1;
-  } else {
-    cart.push({ id: product.id, quantity: 1 });
+    existing.quantity++;
+  }else{
+    cart.push({id:product.id,quantity:1});
   }
+
   saveCart();
   renderCart();
   openCart();
 }
 
-function changeQuantity(id, amount) {
+function changeQuantity(id,amount){
   const item = cart.find(x => String(x.id) === String(id));
   const product = products.find(x => String(x.id) === String(id));
-  if (!item || !product) return;
+  if(!item || !product) return;
 
   const next = item.quantity + amount;
-  if (next <= 0) cart = cart.filter(x => String(x.id) !== String(id));
-  else if (next > Number(product.stock)) {
+
+  if(next <= 0){
+    cart = cart.filter(x => String(x.id) !== String(id));
+  }else if(next > Number(product.stock)){
     alert('Үлдэгдэл хүрэлцэхгүй байна.');
     return;
-  } else item.quantity = next;
+  }else{
+    item.quantity = next;
+  }
 
   saveCart();
   renderCart();
 }
 
-function removeFromCart(id) {
+function removeFromCart(id){
   cart = cart.filter(x => String(x.id) !== String(id));
   saveCart();
   renderCart();
 }
 
-function cartTotal() {
-  return cart.reduce((sum, item) => {
+function cartTotal(){
+  return cart.reduce((sum,item) => {
     const p = products.find(x => String(x.id) === String(item.id));
     return p ? sum + Number(p.sale_price ?? p.price) * item.quantity : sum;
-  }, 0);
+  },0);
 }
 
-function renderCart() {
+function renderCart(){
   const list = $('cartItems');
   const summary = $('cartSummary');
+
   list.innerHTML = '';
   summary.innerHTML = '';
 
-  if (!cart.length) {
+  if(!cart.length){
     list.innerHTML = '<div class="cart-empty">Таны сагс хоосон байна ♡</div>';
-    checkoutButton.disabled = true;
+    $('checkoutButton').disabled = true;
     return;
   }
 
-  checkoutButton.disabled = false;
+  $('checkoutButton').disabled = false;
+
   cart.forEach(item => {
     const p = products.find(x => String(x.id) === String(item.id));
-    if (!p) return;
+    if(!p) return;
 
     const row = document.createElement('div');
     row.className = 'cart-item';
+
     const img = document.createElement('img');
     const images = productImages(p);
-    if (images.length) img.src = images[0];
-    img.alt = p.name || 'SHELASH product';
+    if(images.length) img.src = images[0];
+    img.alt = p.name || '';
 
     const info = document.createElement('div');
+
     const name = document.createElement('h3');
-    name.textContent = p.name || 'Бүтээгдэхүүн';
+    name.textContent = p.name;
+
     const price = document.createElement('p');
     price.textContent = money(Number(p.sale_price ?? p.price) * item.quantity);
 
     const quantity = document.createElement('div');
     quantity.className = 'quantity';
+
     const minus = document.createElement('button');
-    minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'Тоо ширхэг хасах');
-    minus.onclick = () => changeQuantity(p.id, -1);
+    minus.textContent = '−';
+    minus.onclick = () => changeQuantity(p.id,-1);
+
     const number = document.createElement('span');
     number.textContent = item.quantity;
+
     const plus = document.createElement('button');
-    plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'Тоо ширхэг нэмэх');
-    plus.onclick = () => changeQuantity(p.id, 1);
+    plus.textContent = '+';
+    plus.onclick = () => changeQuantity(p.id,1);
+
     const remove = document.createElement('button');
-    remove.type = 'button'; remove.className = 'remove-btn'; remove.textContent = 'ХАСАХ';
+    remove.className = 'remove-btn';
+    remove.textContent = 'ХАСАХ';
     remove.onclick = () => removeFromCart(p.id);
 
-    quantity.append(minus, number, plus, remove);
-    info.append(name, price, quantity);
-    row.append(img, info);
+    quantity.append(minus,number,plus,remove);
+    info.append(name,price,quantity);
+    row.append(img,info);
     list.append(row);
   });
 
   const total = document.createElement('div');
   total.className = 'cart-total';
-  const label = document.createElement('span'); label.textContent = 'Нийт дүн';
-  const value = document.createElement('span'); value.textContent = money(cartTotal());
-  total.append(label, value);
+
+  const label = document.createElement('span');
+  label.textContent = 'Нийт дүн';
+
+  const value = document.createElement('span');
+  value.textContent = money(cartTotal());
+
+  total.append(label,value);
   summary.append(total);
 }
 
-function openCart() {
+function openCart(){
   $('cartOverlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
   renderCart();
 }
 
-function closeCart() {
+function closeCart(){
   $('cartOverlay').classList.remove('open');
-  document.body.style.overflow = '';
 }
 
-function overlayClose(event) {
-  if (event.target === $('cartOverlay')) closeCart();
-}
-  function setMessage(text, type = 'error') {
-  checkoutMessage.style.color = type === 'success' ? 'var(--burgundy)' : 'var(--rose)';
-  checkoutMessage.textContent = text;
+function overlayClose(event){
+  if(event.target.id === 'cartOverlay') closeCart();
 }
 
-function getSoumName(item) {
-  return item?.name?.local || item?.name?.mn || item?.name || item?.local_name || item?.name_mn || '';
-}
+/* ХАЯГИЙН ТАЛБАРУУД */
+const citySelect = $('customerCity');
+const ubAddress = $('ubAddress');
+const aimagAddress = $('aimagAddress');
+const districtSelect = $('customerDistrict');
+const khorooInput = $('customerKhoroo');
+const buildingInput = $('customerBuilding');
+const entranceInput = $('customerEntrance');
+const apartmentInput = $('customerApartment');
+const soumSelect = $('customerSoum');
+const phoneInput = $('customerPhone');
 
-function getAimagName(item) {
-  return item?.parent?.name?.local || item?.parent?.name?.mn ||
-    item?.parent?.name || item?.parent_name?.local || item?.parent_name ||
-    item?.aimag?.name?.local || item?.aimag?.name || item?.aimag_name || '';
-}
-
-async function loadSoumData() {
-  if (soumLoadPromise) return soumLoadPromise;
-  soumLoadPromise = (async () => {
-    try {
-      const response = await fetch(SOUM_DATA_URL);
-      if (!response.ok) throw new Error('Сумдын мэдээллийг татаж чадсангүй.');
-      const result = await response.json();
-      allSoums = Array.isArray(result) ? result : (result.data || result.soums || []);
-      if (!allSoums.length) throw new Error('Сумдын мэдээллийн бүтэц танигдсангүй.');
-      return true;
-    } catch (error) {
-      console.error('Soum data error:', error);
-      soumSelect.innerHTML = '<option value="">Сумдын мэдээлэл ачаалсангүй</option>';
-      soumLoadPromise = null;
-      return false;
-    }
-  })();
-  return soumLoadPromise;
-}
-
-async function updateAddressFields() {
-  const city = citySelect.value;
-  const isUB = city === 'Улаанбаатар хот';
-
-  ubAddress.hidden = !isUB;
-  aimagAddress.hidden = !city || isUB;
-
-  districtSelect.required = isUB;
-  khorooInput.required = isUB;
-  soumSelect.required = Boolean(city && !isUB);
-
+function resetAddressFields(){
   districtSelect.value = '';
   khorooInput.value = '';
-  soumSelect.innerHTML = '<option value="">Сум ачаалж байна...</option>';
+  buildingInput.value = '';
+  entranceInput.value = '';
+  apartmentInput.value = '';
+  soumSelect.value = '';
 
-  if (!city || isUB) return;
+  districtSelect.required = false;
+  khorooInput.required = false;
+  buildingInput.required = false;
+  entranceInput.required = false;
+  apartmentInput.required = false;
+  soumSelect.required = false;
+}
 
-  const loaded = await loadSoumData();
-  if (!loaded) return;
+async function loadSoumData(){
+  if(allSoums.length) return;
 
-  const aimagName = city.replace(/\s*аймаг$/, '').trim();
-  const filtered = allSoums.filter(item => {
-    const parent = String(getAimagName(item)).replace(/\s*аймаг$/, '').trim();
-    return parent === aimagName;
-  }).sort((a, b) => String(getSoumName(a)).localeCompare(String(getSoumName(b)), 'mn'));
+  soumSelect.innerHTML = '<option value="">Сумдын мэдээлэл ачаалж байна...</option>';
 
-  soumSelect.innerHTML = '<option value="">Сумаа сонгоно уу</option>';
-  filtered.forEach(item => {
-    const name = getSoumName(item);
-    if (!name) return;
-    const option = document.createElement('option');
-    option.value = String(name);
-    option.textContent = String(name) + ' сум';
-    soumSelect.append(option);
-  });
+  try{
+    const response = await fetch(
+      'https://raw.githubusercontent.com/open-admin-data/mongolia-administrative-divisions/master/data/all-soum.json'
+    );
 
-  if (!soumSelect.options.length || soumSelect.options.length === 1) {
-    soumSelect.innerHTML = '<option value="">Энэ аймгийн сум олдсонгүй</option>';
+    if(!response.ok) throw new Error('Сумдын мэдээлэл татагдсангүй.');
+
+    const data = await response.json();
+    allSoums = Array.isArray(data) ? data : (data.data || data.soums || []);
+
+    if(!allSoums.length) throw new Error('Сумдын жагсаалт хоосон байна.');
+  }catch(error){
+    console.error('Soum data error:',error);
+    allSoums = [];
+    soumSelect.innerHTML = '<option value="">Сумдын мэдээлэл ачаалсангүй. Дахин оролдоно уу.</option>';
   }
 }
 
-citySelect.addEventListener('change', updateAddressFields);
+citySelect.addEventListener('change',async () => {
+  const city = citySelect.value;
 
-phoneInput.addEventListener('input', () => {
-  phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 8);
+  ubAddress.style.display = 'none';
+  aimagAddress.style.display = 'none';
+  resetAddressFields();
+
+  if(!city) return;
+
+  if(city === 'Улаанбаатар хот'){
+    ubAddress.style.display = 'block';
+    districtSelect.required = true;
+    khorooInput.required = true;
+    buildingInput.required = true;
+    entranceInput.required = true;
+    apartmentInput.required = true;
+    return;
+  }
+
+  aimagAddress.style.display = 'block';
+  soumSelect.required = true;
+
+  await loadSoumData();
+
+  const aimagName = city.replace(' аймаг','').trim();
+
+  const filtered = allSoums.filter(item => {
+    const parentName =
+      item.parent?.name?.local ||
+      item.parent?.name ||
+      item.aimag?.name?.local ||
+      item.aimag_name ||
+      item.parent_name ||
+      '';
+
+    return String(parentName).trim() === aimagName;
+  }).sort((a,b) => {
+    const aName = a.name?.local || a.name || '';
+    const bName = b.name?.local || b.name || '';
+    return String(aName).localeCompare(String(bName),'mn');
+  });
+
+  soumSelect.innerHTML = '<option value="">Сумаа сонгоно уу</option>';
+
+  filtered.forEach(item => {
+    const name = item.name?.local || item.name || item.soum_name || '';
+    if(!name) return;
+
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name + ' сум';
+    soumSelect.appendChild(option);
+  });
+
+  if(!filtered.length){
+    soumSelect.innerHTML = '<option value="">Сумын жагсаалт олдсонгүй</option>';
+  }
 });
 
-checkoutForm.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (checkoutButton.disabled) return;
+phoneInput.addEventListener('input',() => {
+  phoneInput.value = phoneInput.value.replace(/\D/g,'').slice(0,8);
+});
 
-  if (!cart.length) {
-    setMessage('Таны сагс хоосон байна.');
+/* ЗАХИАЛГА ИЛГЭЭХ */
+$('checkoutForm').addEventListener('submit',async event => {
+  event.preventDefault();
+
+  const button = $('checkoutButton');
+  const message = $('checkoutMessage');
+
+  message.textContent = '';
+  message.style.color = 'var(--rose)';
+
+  if(!cart.length){
+    message.textContent = 'Таны сагс хоосон байна.';
     return;
   }
 
-  if (!checkoutForm.reportValidity()) return;
-
+  const name = $('customerName').value.trim();
+  const phone = phoneInput.value.trim();
   const city = citySelect.value;
   const isUB = city === 'Улаанбаатар хот';
-  const phone = phoneInput.value.trim();
 
-  if (!/^\d{8}$/.test(phone)) {
-    setMessage('Утасны дугаар яг 8 оронтой байх ёстой.');
+  if(!name){
+    message.textContent = 'Нэрээ оруулна уу.';
     return;
   }
 
-  const district = isUB ? districtSelect.value.trim() : '';
-  const khoroo = isUB ? khorooInput.value.trim() : '';
-  const soum = isUB ? '' : soumSelect.value.trim();
-
-  if (isUB && (!district || !khoroo)) {
-    setMessage('Дүүрэг болон хороогоо бүрэн оруулна уу.');
+  if(!/^[0-9]{8}$/.test(phone)){
+    message.textContent = 'Утасны дугаар яг 8 оронтой байх ёстой.';
     return;
   }
 
-  if (!isUB && !soum) {
-    setMessage('Аймгийнхаа сумыг сонгоно уу.');
+  if(!city){
+    message.textContent = 'Хот эсвэл аймгаа сонгоно уу.';
     return;
+  }
+
+  let district = '';
+  let soum = '';
+  let fullKhoroo = '';
+
+  if(isUB){
+    district = districtSelect.value;
+    const khoroo = khorooInput.value.trim();
+    const building = buildingInput.value.trim();
+    const entrance = entranceInput.value.trim();
+    const apartment = apartmentInput.value.trim();
+
+    if(!district || !khoroo || !building || !entrance || !apartment){
+      message.textContent = 'Дүүрэг, хороо, байр, орц, тоотоо бүгдийг бөглөнө үү.';
+      return;
+    }
+
+    // Эдгээр мэдээллийг backend-ийн customer_address талбарт хадгална.
+    fullKhoroo = [
+      khoroo,
+      building,
+      entrance,
+      apartment
+    ].join(', ');
+  }else{
+    soum = soumSelect.value;
+
+    if(!soum){
+      message.textContent = 'Сумаа сонгоно уу.';
+      return;
+    }
   }
 
   const payload = {
-    customer_name: $('customerName').value.trim(),
+    customer_name: name,
     customer_phone: phone,
     customer_city: city,
     customer_district: district,
     customer_soum: soum,
-    customer_khoroo: khoroo,
+    customer_khoroo: fullKhoroo,
     customer_email: $('customerEmail').value.trim(),
     notes: $('customerNotes').value.trim(),
     coupon_code: $('couponCode').value.trim().toUpperCase(),
@@ -621,83 +811,74 @@ checkoutForm.addEventListener('submit', async event => {
     }))
   };
 
-  if (!payload.customer_name) {
-    setMessage('Нэрээ оруулна уу.');
-    return;
-  }
+  button.disabled = true;
+  button.textContent = 'ЗАХИАЛГА ИЛГЭЭЖ БАЙНА...';
 
-  checkoutButton.disabled = true;
-  checkoutButton.textContent = 'ЗАХИАЛГА ИЛГЭЭЖ БАЙНА...';
-  setMessage('');
+  try{
+    const {data,error} = await db.functions.invoke('Create-order',{
+      body:payload
+    });
 
-  try {
-    const { data, error } = await db.functions.invoke(
-      ORDER_FUNCTION_NAME,
-      { body: payload }
-    );
+    if(error){
+      let detail = error.message || 'Сервертэй холбогдож чадсангүй.';
 
-    if (error) {
-      let details = error.message || 'Сервертэй холбогдож чадсангүй.';
-      const context = error.context;
+      if(error.context){
+        try{
+          const response = error.context.clone
+            ? error.context.clone()
+            : error.context;
 
-      if (context && typeof context.clone === 'function') {
-        try {
-          const responseCopy = context.clone();
-          const contentType = responseCopy.headers?.get('content-type') || '';
-          const responseBody = contentType.includes('application/json')
-            ? await responseCopy.json()
-            : await responseCopy.text();
-
-          details = responseBody?.error ||
-            responseBody?.message ||
-            (typeof responseBody === 'string' ? responseBody : details);
-        } catch (_) {}
+          if(typeof response.json === 'function'){
+            const result = await response.json();
+            detail = result.error || result.message || detail;
+          }
+        }catch(e){
+          console.error('Function response detail:',e);
+        }
       }
 
-      throw new Error(details);
+      throw new Error(detail);
     }
 
-    if (!data || data.success !== true) {
+    if(!data || data.success !== true){
       throw new Error(data?.error || 'Захиалга бүртгэгдсэнгүй.');
     }
 
     const orderNumber = data.order_number || '—';
-    const paidTotal = money(data.total_amount);
+    const orderTotal = money(data.total_amount);
 
     cart = [];
     saveCart();
     renderCart();
-    checkoutForm.reset();
 
-    ubAddress.hidden = true;
-    aimagAddress.hidden = true;
-    districtSelect.required = false;
-    khorooInput.required = false;
-    soumSelect.required = false;
+    $('checkoutForm').reset();
+    ubAddress.style.display = 'none';
+    aimagAddress.style.display = 'none';
+    resetAddressFields();
 
-    setMessage(
-      'Захиалга амжилттай бүртгэгдлээ! Дугаар: ' +
-      orderNumber + ' | Нийт төлбөр: ' + paidTotal,
-      'success'
-    );
+    message.style.color = 'var(--burgundy)';
+    message.textContent =
+      'Захиалга амжилттай бүртгэгдлээ! ♡\n' +
+      'Захиалгын дугаар: ' + orderNumber + '\n' +
+      'Нийт төлбөр: ' + orderTotal;
 
-  } catch (error) {
-    console.error('Checkout error:', error);
-    setMessage(
-      'Захиалга илгээхэд алдаа гарлаа: ' +
-      (error.message || 'Дахин оролдоно уу.')
-    );
-  } finally {
-    checkoutButton.disabled = cart.length === 0;
-    checkoutButton.textContent = 'ЗАХИАЛГА БАТАЛГААЖУУЛАХ';
+  }catch(error){
+    console.error('Checkout error:',error);
+    message.style.color = 'var(--rose)';
+    message.textContent = 'Захиалга илгээхэд алдаа гарлаа: ' +
+      (error.message || 'Дахин оролдоно уу.');
+  }finally{
+    button.disabled = cart.length === 0;
+    button.textContent = 'ЗАХИАЛГА БАТАЛГААЖУУЛАХ';
   }
 });
 
-(async function init() {
-  updateCartCount();
+/* ХУУДАС ЭХЛҮҮЛЭХ */
+(async function init(){
   await loadProducts();
   loadCart();
 })();
 </script>
+
 </body>
 </html>
