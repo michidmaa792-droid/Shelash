@@ -1,0 +1,650 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHELASH | Beauty Store</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --pink:#E8C9C6;
+  --rose:#B87978;
+  --burgundy:#75434A;
+  --cream:#FAF5EF;
+  --beige:#F0E5DA;
+  --dark:#49372D;
+  --muted:#9C8276;
+  --white:#FFFEFC;
+  --line:#E9D9CF;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+body{background:var(--cream);color:var(--dark)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  background:var(--white);padding:17px 6%;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20
+}
+.logo{font-size:27px;letter-spacing:6px;font-weight:800;color:var(--burgundy)}
+.logo-sub{font-size:9px;letter-spacing:3px;color:var(--muted);margin-top:4px}
+.header-actions{display:flex;gap:12px;align-items:center}
+.header-btn{
+  border:1px solid var(--line);background:var(--cream);
+  color:var(--burgundy);padding:11px 17px;border-radius:30px;
+  font-size:12px;font-weight:600
+}
+.hero{
+  min-height:420px;padding:75px 8%;
+  display:flex;align-items:center;
+  background:linear-gradient(110deg,#F1DEDA,#F8EEE7 60%,#E9D5CA);
+}
+.hero-content{max-width:580px}
+.hero-small{font-size:10px;letter-spacing:4px;color:var(--burgundy);margin-bottom:20px}
+.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.12;color:var(--burgundy);letter-spacing:-2px}
+.hero p{font-size:14px;line-height:1.9;color:#80685F;margin:20px 0 27px}
+.hero-btn{
+  background:var(--burgundy);color:white;border:0;
+  padding:15px 28px;border-radius:4px;font-size:11px;
+  letter-spacing:1px;font-weight:700
+}
+main{max-width:1250px;margin:auto;padding:55px 5%}
+.section-heading{text-align:center;margin-bottom:30px}
+.section-heading small{font-size:10px;letter-spacing:3px;color:var(--rose)}
+.section-heading h2{font-size:29px;color:var(--burgundy);margin-top:10px}
+.categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.category-btn{
+  border:1px solid var(--line);background:var(--white);
+  color:var(--burgundy);padding:12px 18px;border-radius:30px;
+  font-size:11px;font-weight:600
+}
+.category-btn.active,.category-btn:hover{background:var(--burgundy);color:white}
+.search{max-width:420px;margin:0 auto 28px}
+.search input{
+  width:100%;padding:14px 17px;border:1px solid var(--line);
+  border-radius:30px;background:var(--white);outline:none;font-size:12px
+}
+.product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px}
+.product-card{
+  background:var(--white);border:1px solid var(--line);
+  border-radius:9px;overflow:hidden;min-width:0
+}
+.product-photo{
+  width:100%;height:260px;object-fit:cover;
+  background:var(--beige);display:block
+}
+.no-photo{
+  height:260px;background:var(--beige);display:flex;
+  align-items:center;justify-content:center;color:var(--muted);font-size:12px
+}
+.product-info{padding:17px}
+.product-category{font-size:9px;letter-spacing:1px;color:var(--muted)}
+.product-name{font-size:14px;font-weight:700;margin:9px 0;color:var(--dark)}
+.product-description{font-size:11px;line-height:1.7;color:var(--muted);min-height:36px}
+.price-row{display:flex;align-items:center;gap:8px;margin:14px 0}
+.price{font-size:15px;font-weight:800;color:var(--burgundy)}
+.old-price{font-size:11px;color:#B9A99A;text-decoration:line-through}
+.stock{font-size:10px;color:var(--muted);margin-bottom:12px}
+.add-btn{
+  width:100%;padding:12px;border:0;background:var(--burgundy);
+  color:white;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px
+}
+.add-btn:disabled{background:#B8AAA2;cursor:not-allowed}
+.empty{grid-column:1/-1;text-align:center;padding:55px 10px;color:var(--muted);font-size:13px}
+.about{
+  margin-top:65px;background:#F0E3DC;padding:45px 25px;
+  text-align:center;border-radius:8px
+}
+.about h2{font-size:25px;color:var(--burgundy);margin-bottom:12px}
+.about p{font-size:12px;line-height:1.9;color:#80685F;max-width:600px;margin:auto}
+footer{
+  background:var(--burgundy);color:#F8EDE7;text-align:center;
+  padding:35px 15px;font-size:10px;letter-spacing:2px
+}
+
+/* CART */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(40,25,25,.48);
+  z-index:50;justify-content:flex-end
+}
+.overlay.open{display:flex}
+.cart-panel{
+  width:100%;max-width:470px;background:var(--white);
+  height:100%;overflow-y:auto;padding:25px
+}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.cart-head h2{font-size:22px;color:var(--burgundy)}
+.close-btn{border:0;background:none;font-size:27px;color:var(--burgundy)}
+.cart-item{
+  display:grid;grid-template-columns:75px 1fr;gap:13px;
+  padding:14px 0;border-bottom:1px solid var(--line)
+}
+.cart-item img{width:75px;height:85px;object-fit:cover;background:var(--beige)}
+.cart-item h3{font-size:12px;margin-bottom:7px}
+.cart-item p{font-size:12px;color:var(--burgundy);font-weight:700}
+.quantity{display:flex;align-items:center;gap:12px;margin-top:10px}
+.quantity button{
+  width:26px;height:26px;border:1px solid var(--line);
+  background:var(--cream);border-radius:4px;color:var(--burgundy)
+}
+.remove-btn{border:0;background:none;color:var(--rose);font-size:10px;margin-left:8px}
+.cart-total{
+  display:flex;justify-content:space-between;padding:22px 0;
+  font-size:16px;font-weight:800;color:var(--burgundy)
+}
+.checkout-title{font-size:17px;margin:15px 0;color:var(--burgundy)}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:600;margin-bottom:7px}
+.form-group input,.form-group textarea{
+  width:100%;border:1px solid var(--line);background:#FFFEFC;
+  border-radius:5px;padding:12px;font-size:12px;outline:none
+}
+.form-group textarea{min-height:75px;resize:vertical}
+.checkout-btn{
+  width:100%;padding:15px;border:0;background:var(--burgundy);
+  color:white;font-size:11px;font-weight:700;letter-spacing:1px;border-radius:4px
+}
+.checkout-btn:disabled{opacity:.6}
+.cart-empty{text-align:center;padding:35px 10px;color:var(--muted);font-size:13px}
+.message{font-size:12px;line-height:1.7;margin-top:12px}
+@media(max-width:750px){
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .product-photo,.no-photo{height:180px}
+  .product-info{padding:12px}
+  .hero{min-height:350px;padding:55px 7%}
+  main{padding:40px 4%}
+}
+@media(max-width:430px){
+  .logo{font-size:22px;letter-spacing:4px}
+  header{padding:14px 4%}
+  .header-btn{padding:10px 12px;font-size:10px}
+  .product-grid{gap:9px}
+  .product-photo,.no-photo{height:155px}
+  .product-name{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">SHELASH</div>
+    <div class="logo-sub">THE ART OF LASHES</div>
+  </div>
+  <div class="header-actions">
+    <button class="header-btn" onclick="openCart()">
+      ♡ САГС (<span id="cartCount">0</span>)
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-small">WELCOME TO SHELASH BEAUTY</div>
+    <h1>Өөрийн гоо үзэсгэлэнг тодруул.</h1>
+    <p>Өдөр бүр өөртөө итгэлтэй, үзэсгэлэнтэй мэдрэмжийг. Таны хүссэн төрхөд тохирох сормуусны сонголт.</p>
+    <button class="hero-btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+      ДЭЛГҮҮР ҮЗЭХ
+    </button>
+  </div>
+</section>
+
+<main id="shop">
+  <div class="section-heading">
+    <small>OUR COLLECTION</small>
+    <h2>Бүтээгдэхүүний цуглуулга</h2>
+  </div>
+
+  <div class="categories">
+    <button class="category-btn active" onclick="setCategory('all',this)">Бүгд</button>
+    <button class="category-btn" onclick="setCategory('Magnetic Lashes',this)">Magnetic Lashes</button>
+    <button class="category-btn" onclick="setCategory('Glue-free Lashes',this)">Glue-free Lashes</button>
+    <button class="category-btn" onclick="setCategory('Дагалдах хэрэгсэл',this)">Дагалдах хэрэгсэл</button>
+  </div>
+
+  <div class="search">
+    <input id="searchInput" placeholder="Бүтээгдэхүүн хайх..." oninput="renderProducts()">
+  </div>
+
+  <div id="productGrid" class="product-grid">
+    <div class="empty">Бүтээгдэхүүн ачаалж байна...</div>
+  </div>
+
+  <section class="about">
+    <h2>SHELASH BEAUTY</h2>
+    <p>Өөртөө цавуутай сормуус. Өдөр тутмын энгийн төрхөөс онцгой мөч хүртэл таны гоо үзэсгэлэнг тодотгох сонголт.</p>
+  </section>
+</main>
+
+<footer>
+  SHELASH · THE ART OF LASHES
+  <p style="margin-top:12px;letter-spacing:1px">© 2026 SHELASH BEAUTY</p>
+</footer>
+
+<!-- CART -->
+<div class="overlay" id="cartOverlay" onclick="overlayClose(event)">
+  <div class="cart-panel">
+    <div class="cart-head">
+      <h2>Таны сагс</h2>
+      <button class="close-btn" onclick="closeCart()">×</button>
+    </div>
+
+    <div id="cartItems"></div>
+    <div id="cartSummary"></div>
+
+    <h3 class="checkout-title">Захиалгын мэдээлэл</h3>
+
+    <form id="checkoutForm">
+      <div class="form-group">
+        <label>Таны нэр *</label>
+        <input id="customerName" required maxlength="100" placeholder="Нэрээ оруулна уу">
+      </div>
+
+      <div class="form-group">
+        <label>Утасны дугаар *</label>
+        <input id="customerPhone" required maxlength="30" type="tel" placeholder="Утасны дугаар">
+      </div>
+
+      <div class="form-group">
+        <label>Хүргэлтийн хаяг *</label>
+        
+<div class="form-group">
+  <label>Дүүрэг *</label>
+  <input id="customerDistrict" required maxlength="100" placeholder="Жишээ: Баянзүрх дүүрэг">
+</div>
+
+<div class="form-group">
+  <label>Хороо *</label>
+  <input id="customerKhoroo" required maxlength="50" placeholder="Жишээ: 26-р хороо">
+</div>
+
+<div class="form-group">
+  <label>Байр / гудамж *</label>
+  <input id="customerBuilding" required maxlength="150" placeholder="Байр эсвэл гудамжны нэр">
+</div>
+
+<div class="form-group">
+  <label>Тоот *</label>
+  <input id="customerApartment" required maxlength="50" placeholder="Байрны тоот">
+</div>
+
+      <div class="form-group">
+        <label>И-мэйл (заавал биш)</label>
+        <input id="customerEmail" type="email" maxlength="150" placeholder="example@email.com">
+      </div>
+
+      <div class="form-group">
+        <label>Нэмэлт тэмдэглэл</label>
+        <textarea id="customerNotes" maxlength="500" placeholder="Хүргэлтийн нэмэлт мэдээлэл..."></textarea>
+      </div>
+
+      <button class="checkout-btn" id="checkoutButton" type="submit">
+        ЗАХИАЛГА БАТАЛГААЖУУЛАХ
+      </button>
+      <p id="checkoutMessage" class="message"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://sufmarahniilsfcyilbb.supabase.co';
+const SUPABASE_KEY='sb_publishable_6O__9IEELFHQN27LY9RDCg_hkopCDmb';
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let products=[];
+let cart=[];
+let activeCategory='all';
+
+function money(value){
+  return Number(value||0).toLocaleString('mn-MN')+' ₮';
+}
+
+function productImages(product){
+  if(Array.isArray(product.image_urls)&&product.image_urls.length){
+    return product.image_urls;
+  }
+  return product.image_url?[product.image_url]:[];
+}
+
+async function loadProducts(){
+  const grid=document.getElementById('productGrid');
+  grid.innerHTML='<div class="empty">Бүтээгдэхүүн ачаалж байна...</div>';
+
+  const {data,error}=await db
+    .from('products')
+    .select('*')
+    .eq('is_active',true)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    grid.innerHTML='<div class="empty">Бүтээгдэхүүн уншихад алдаа гарлаа. Supabase-ийн products хүснэгтийн унших эрхийг шалгана уу.</div>';
+    console.error(error);
+    return;
+  }
+
+  products=(data||[]).filter(p=>Number(p.stock||0)>0);
+  renderProducts();
+}
+
+function setCategory(category,button){
+  activeCategory=category;
+  document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  renderProducts();
+}
+
+function renderProducts(){
+  const grid=document.getElementById('productGrid');
+  const term=document.getElementById('searchInput').value.trim().toLowerCase();
+
+  const filtered=products.filter(p=>{
+    const matchesCategory=activeCategory==='all'||p.category===activeCategory;
+    const matchesSearch=String(p.name||'').toLowerCase().includes(term);
+    return matchesCategory&&matchesSearch;
+  });
+
+  grid.innerHTML='';
+
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty">Одоогоор энэ ангилалд бүтээгдэхүүн алга байна.</div>';
+    return;
+  }
+
+  filtered.forEach(p=>{
+    const card=document.createElement('article');
+    card.className='product-card';
+
+    const images=productImages(p);
+    if(images.length){
+      const img=document.createElement('img');
+      img.className='product-photo';
+      img.src=images[0];
+      img.alt=p.name||'SHELASH product';
+      img.onerror=()=>{img.style.display='none';};
+      card.append(img);
+    }else{
+      const noPhoto=document.createElement('div');
+      noPhoto.className='no-photo';
+      noPhoto.textContent='SHELASH BEAUTY';
+      card.append(noPhoto);
+    }
+
+    const info=document.createElement('div');
+    info.className='product-info';
+
+    const category=document.createElement('div');
+    category.className='product-category';
+    category.textContent=p.category||'SHELASH';
+
+    const name=document.createElement('h3');
+    name.className='product-name';
+    name.textContent=p.name;
+
+    const description=document.createElement('p');
+    description.className='product-description';
+    description.textContent=p.description||'';
+
+    const priceRow=document.createElement('div');
+    priceRow.className='price-row';
+
+    const price=document.createElement('span');
+    price.className='price';
+    price.textContent=money(p.sale_price??p.price);
+    priceRow.append(price);
+
+    if(p.sale_price!==null&&p.sale_price!==undefined&&p.sale_price!==''){
+      const old=document.createElement('span');
+      old.className='old-price';
+      old.textContent=money(p.price);
+      priceRow.append(old);
+    }
+
+    const stock=document.createElement('div');
+    stock.className='stock';
+    stock.textContent='Үлдэгдэл: '+p.stock;
+
+    const add=document.createElement('button');
+    add.className='add-btn';
+    add.textContent='САГСАНД НЭМЭХ';
+    add.onclick=()=>addToCart(p.id);
+
+    info.append(category,name,description,priceRow,stock,add);
+    card.append(info);
+    grid.append(card);
+  });
+}
+
+function saveCart(){
+  localStorage.setItem('shelash_cart',JSON.stringify(cart));
+  updateCartCount();
+}
+
+function loadCart(){
+  try{
+    cart=JSON.parse(localStorage.getItem('shelash_cart')||'[]');
+    if(!Array.isArray(cart))cart=[];
+  }catch(e){
+    cart=[];
+  }
+  cart=cart.filter(item=>products.some(p=>String(p.id)===String(item.id)));
+  cart=cart.map(item=>{
+    const p=products.find(x=>String(x.id)===String(item.id));
+    return {...item,quantity:Math.min(Math.max(1,Number(item.quantity)||1),Number(p.stock)||1)};
+  });
+  saveCart();
+}
+
+function updateCartCount(){
+  const count=cart.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+  document.getElementById('cartCount').textContent=count;
+}
+
+function addToCart(id){
+  const product=products.find(p=>String(p.id)===String(id));
+  if(!product)return;
+
+  const existing=cart.find(item=>String(item.id)===String(id));
+  if(existing){
+    if(existing.quantity>=Number(product.stock)){
+      alert('Үлдэгдэл хүрэлцэхгүй байна.');
+      return;
+    }
+    existing.quantity++;
+  }else{
+    cart.push({id:product.id,quantity:1});
+  }
+
+  saveCart();
+  renderCart();
+  openCart();
+}
+
+function changeQuantity(id,amount){
+  const item=cart.find(x=>String(x.id)===String(id));
+  const product=products.find(x=>String(x.id)===String(id));
+  if(!item||!product)return;
+
+  const next=item.quantity+amount;
+  if(next<=0){
+    cart=cart.filter(x=>String(x.id)!==String(id));
+  }else if(next>Number(product.stock)){
+    alert('Үлдэгдэл хүрэлцэхгүй байна.');
+    return;
+  }else{
+    item.quantity=next;
+  }
+
+  saveCart();
+  renderCart();
+}
+
+function removeFromCart(id){
+  cart=cart.filter(x=>String(x.id)!==String(id));
+  saveCart();
+  renderCart();
+}
+
+function cartTotal(){
+  return cart.reduce((sum,item)=>{
+    const p=products.find(x=>String(x.id)===String(item.id));
+    if(!p)return sum;
+    return sum+Number(p.sale_price??p.price)*item.quantity;
+  },0);
+}
+
+function renderCart(){
+  const list=document.getElementById('cartItems');
+  const summary=document.getElementById('cartSummary');
+  list.innerHTML='';
+  summary.innerHTML='';
+
+  if(!cart.length){
+    list.innerHTML='<div class="cart-empty">Таны сагс хоосон байна ♡</div>';
+    document.getElementById('checkoutButton').disabled=true;
+    document.getElementById('checkoutMessage').textContent='';
+    return;
+  }
+
+  document.getElementById('checkoutButton').disabled=false;
+
+  cart.forEach(item=>{
+    const p=products.find(x=>String(x.id)===String(item.id));
+    if(!p)return;
+
+    const row=document.createElement('div');
+    row.className='cart-item';
+
+    const images=productImages(p);
+    const img=document.createElement('img');
+    if(images.length)img.src=images[0];
+    img.alt=p.name;
+
+    const info=document.createElement('div');
+    const name=document.createElement('h3');
+    name.textContent=p.name;
+
+    const price=document.createElement('p');
+    price.textContent=money(Number(p.sale_price??p.price)*item.quantity);
+
+    const quantity=document.createElement('div');
+    quantity.className='quantity';
+
+    const minus=document.createElement('button');
+    minus.textContent='−';
+    minus.onclick=()=>changeQuantity(p.id,-1);
+
+    const number=document.createElement('span');
+    number.textContent=item.quantity;
+
+    const plus=document.createElement('button');
+    plus.textContent='+';
+    plus.onclick=()=>changeQuantity(p.id,1);
+
+    const remove=document.createElement('button');
+    remove.className='remove-btn';
+    remove.textContent='ХАСАХ';
+    remove.onclick=()=>removeFromCart(p.id);
+
+    quantity.append(minus,number,plus,remove);
+    info.append(name,price,quantity);
+    row.append(img,info);
+    list.append(row);
+  });
+
+  const total=document.createElement('div');
+  total.className='cart-total';
+
+  const label=document.createElement('span');
+  label.textContent='Нийт дүн';
+
+  const value=document.createElement('span');
+  value.textContent=money(cartTotal());
+
+  total.append(label,value);
+  summary.append(total);
+}
+
+function openCart(){
+  document.getElementById('cartOverlay').classList.add('open');
+  renderCart();
+}
+
+function closeCart(){
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function overlayClose(event){
+  if(event.target.id==='cartOverlay')closeCart();
+}
+
+document.getElementById('checkoutForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+
+  if(!cart.length){
+    document.getElementById('checkoutMessage').textContent='Сагс хоосон байна.';
+    return;
+  }
+
+  const button=document.getElementById('checkoutButton');
+  const message=document.getElementById('checkoutMessage');
+
+  const payload={
+    customer_name:document.getElementById('customerName').value.trim(),
+    customer_phone:document.getElementById('customerPhone').value.trim(),
+    customer_address:document.getElementById('customerAddress').value.trim(),
+    customer_email:document.getElementById('customerEmail').value.trim(),
+    notes:document.getElementById('customerNotes').value.trim(),
+    items:cart.map(item=>({
+      product_id:String(item.id),
+      quantity:Number(item.quantity)
+    }))
+  };
+
+  if(!payload.customer_name||!payload.customer_phone||!payload.customer_address){
+    message.style.color='var(--rose)';
+    message.textContent='Нэр, утас, хаягаа бүрэн бөглөнө үү.';
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent='ЗАХИАЛГА ИЛГЭЭЖ БАЙНА...';
+  message.textContent='';
+
+  try{
+    const {data,error}=await db.functions.invoke('create-order',{
+      body:payload
+    });
+
+    if(error)throw error;
+    if(!data||data.success!==true)throw new Error(data?.error||'Захиалга хадгалагдсангүй.');
+
+    cart=[];
+    saveCart();
+    renderCart();
+
+    document.getElementById('checkoutForm').reset();
+    message.style.color='var(--green)';
+    message.textContent='Таны захиалга амжилттай бүртгэгдлээ! Захиалгын дугаар: '+(data.order_number||'—');
+  }catch(error){
+    console.error(error);
+    message.style.color='var(--rose)';
+    message.textContent='Захиалга илгээхэд алдаа гарлаа: '+(error.message||'Дахин оролдоно уу.');
+  }finally{
+    button.disabled=!cart.length;
+    button.textContent='ЗАХИАЛГА БАТАЛГААЖУУЛАХ';
+  }
+});
+
+(async()=>{
+  await loadProducts();
+  loadCart();
+})();
+</script>
+
+</body>
+</html>
