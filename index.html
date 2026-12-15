@@ -340,172 +340,187 @@ footer{
 </div>
 
 <script>
-const SUPABASE_URL='https://sufmarahniilsfcyilbb.supabase.co';
-const SUPABASE_KEY='sb_publishable_6O__9IEELFHQN27LY9RDCg_hkopCDmb';
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL = 'https://sufmarahniilsfcyilbb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6O__9IEELFHQN27LY9RDCg_hkopCDmb';
 
-let products=[];
-let cart=[];
-let activeCategory='all';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function money(value){
-  return Number(value||0).toLocaleString('mn-MN')+' ₮';
+let products = [];
+let cart = [];
+let activeCategory = 'all';
+let allSoums = [];
+
+function money(value) {
+  return Number(value || 0).toLocaleString('mn-MN') + ' ₮';
 }
 
-function productImages(product){
-  if(Array.isArray(product.image_urls)&&product.image_urls.length){
+function productImages(product) {
+  if (Array.isArray(product.image_urls) && product.image_urls.length) {
     return product.image_urls;
   }
-  return product.image_url?[product.image_url]:[];
+  return product.image_url ? [product.image_url] : [];
 }
 
-async function loadProducts(){
-  const grid=document.getElementById('productGrid');
-  grid.innerHTML='<div class="empty">Бүтээгдэхүүн ачаалж байна...</div>';
+async function loadProducts() {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '<div class="empty">Бүтээгдэхүүн ачаалж байна...</div>';
 
-  const {data,error}=await db
+  const { data, error } = await db
     .from('products')
     .select('*')
-    .eq('is_active',true)
-    .order('created_at',{ascending:false});
+    .eq('is_active', true)
+    .order('created_at', { ascending: false });
 
-  if(error){
-    grid.innerHTML='<div class="empty">Бүтээгдэхүүн уншихад алдаа гарлаа. Supabase-ийн products хүснэгтийн унших эрхийг шалгана уу.</div>';
+  if (error) {
+    grid.innerHTML = '<div class="empty">Бүтээгдэхүүн ачаалахад алдаа гарлаа.</div>';
     console.error(error);
     return;
   }
 
-  products=(data||[]).filter(p=>Number(p.stock||0)>0);
+  products = (data || []).filter(p => Number(p.stock || 0) > 0);
   renderProducts();
 }
 
-function setCategory(category,button){
-  activeCategory=category;
-  document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('active'));
+function setCategory(category, button) {
+  activeCategory = category;
+  document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
   button.classList.add('active');
   renderProducts();
 }
 
-function renderProducts(){
-  const grid=document.getElementById('productGrid');
-  const term=document.getElementById('searchInput').value.trim().toLowerCase();
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  const term = document.getElementById('searchInput').value.trim().toLowerCase();
 
-  const filtered=products.filter(p=>{
-    const matchesCategory=activeCategory==='all'||p.category===activeCategory;
-    const matchesSearch=String(p.name||'').toLowerCase().includes(term);
-    return matchesCategory&&matchesSearch;
+  const filtered = products.filter(p => {
+    const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+    const matchesSearch = String(p.name || '').toLowerCase().includes(term);
+    return matchesCategory && matchesSearch;
   });
 
-  grid.innerHTML='';
+  grid.innerHTML = '';
 
-  if(!filtered.length){
-    grid.innerHTML='<div class="empty">Одоогоор энэ ангилалд бүтээгдэхүүн алга байна.</div>';
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty">Одоогоор энэ ангилалд бүтээгдэхүүн алга байна.</div>';
     return;
   }
 
-  filtered.forEach(p=>{
-    const card=document.createElement('article');
-    card.className='product-card';
+  filtered.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'product-card';
 
-    const images=productImages(p);
-    if(images.length){
-      const img=document.createElement('img');
-      img.className='product-photo';
-      img.src=images[0];
-      img.alt=p.name||'SHELASH product';
-      img.onerror=()=>{img.style.display='none';};
+    const images = productImages(p);
+
+    if (images.length) {
+      const img = document.createElement('img');
+      img.className = 'product-photo';
+      img.src = images[0];
+      img.alt = p.name || 'SHELASH product';
+      img.onerror = () => { img.style.display = 'none'; };
       card.append(img);
-    }else{
-      const noPhoto=document.createElement('div');
-      noPhoto.className='no-photo';
-      noPhoto.textContent='SHELASH BEAUTY';
+    } else {
+      const noPhoto = document.createElement('div');
+      noPhoto.className = 'no-photo';
+      noPhoto.textContent = 'SHELASH BEAUTY';
       card.append(noPhoto);
     }
 
-    const info=document.createElement('div');
-    info.className='product-info';
+    const info = document.createElement('div');
+    info.className = 'product-info';
 
-    const category=document.createElement('div');
-    category.className='product-category';
-    category.textContent=p.category||'SHELASH';
+    const category = document.createElement('div');
+    category.className = 'product-category';
+    category.textContent = p.category || 'SHELASH';
 
-    const name=document.createElement('h3');
-    name.className='product-name';
-    name.textContent=p.name;
+    const name = document.createElement('h3');
+    name.className = 'product-name';
+    name.textContent = p.name;
 
-    const description=document.createElement('p');
-    description.className='product-description';
-    description.textContent=p.description||'';
+    const description = document.createElement('p');
+    description.className = 'product-description';
+    description.textContent = p.description || '';
 
-    const priceRow=document.createElement('div');
-    priceRow.className='price-row';
+    const priceRow = document.createElement('div');
+    priceRow.className = 'price-row';
 
-    const price=document.createElement('span');
-    price.className='price';
-    price.textContent=money(p.sale_price??p.price);
+    const price = document.createElement('span');
+    price.className = 'price';
+    price.textContent = money(p.sale_price ?? p.price);
     priceRow.append(price);
 
-    if(p.sale_price!==null&&p.sale_price!==undefined&&p.sale_price!==''){
-      const old=document.createElement('span');
-      old.className='old-price';
-      old.textContent=money(p.price);
+    if (p.sale_price !== null && p.sale_price !== undefined && p.sale_price !== '') {
+      const old = document.createElement('span');
+      old.className = 'old-price';
+      old.textContent = money(p.price);
       priceRow.append(old);
     }
 
-    const stock=document.createElement('div');
-    stock.className='stock';
-    stock.textContent='Үлдэгдэл: '+p.stock;
+    const stock = document.createElement('div');
+    stock.className = 'stock';
+    stock.textContent = 'Үлдэгдэл: ' + p.stock;
 
-    const add=document.createElement('button');
-    add.className='add-btn';
-    add.textContent='САГСАНД НЭМЭХ';
-    add.onclick=()=>addToCart(p.id);
+    const add = document.createElement('button');
+    add.className = 'add-btn';
+    add.textContent = 'САГСАНД НЭМЭХ';
+    add.onclick = () => addToCart(p.id);
 
-    info.append(category,name,description,priceRow,stock,add);
+    info.append(category, name, description, priceRow, stock, add);
     card.append(info);
     grid.append(card);
   });
 }
 
-function saveCart(){
-  localStorage.setItem('shelash_cart',JSON.stringify(cart));
+function saveCart() {
+  localStorage.setItem('shelash_cart', JSON.stringify(cart));
   updateCartCount();
 }
 
-function loadCart(){
-  try{
-    cart=JSON.parse(localStorage.getItem('shelash_cart')||'[]');
-    if(!Array.isArray(cart))cart=[];
-  }catch(e){
-    cart=[];
+function loadCart() {
+  try {
+    cart = JSON.parse(localStorage.getItem('shelash_cart') || '[]');
+    if (!Array.isArray(cart)) cart = [];
+  } catch (e) {
+    cart = [];
   }
-  cart=cart.filter(item=>products.some(p=>String(p.id)===String(item.id)));
-  cart=cart.map(item=>{
-    const p=products.find(x=>String(x.id)===String(item.id));
-    return {...item,quantity:Math.min(Math.max(1,Number(item.quantity)||1),Number(p.stock)||1)};
+
+  cart = cart.filter(item =>
+    products.some(p => String(p.id) === String(item.id))
+  );
+
+  cart = cart.map(item => {
+    const p = products.find(x => String(x.id) === String(item.id));
+    return {
+      ...item,
+      quantity: Math.min(
+        Math.max(1, Number(item.quantity) || 1),
+        Number(p.stock) || 1
+      )
+    };
   });
+
   saveCart();
 }
 
-function updateCartCount(){
-  const count=cart.reduce((sum,item)=>sum+Number(item.quantity||0),0);
-  document.getElementById('cartCount').textContent=count;
+function updateCartCount() {
+  const count = cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  document.getElementById('cartCount').textContent = count;
 }
 
-function addToCart(id){
-  const product=products.find(p=>String(p.id)===String(id));
-  if(!product)return;
+function addToCart(id) {
+  const product = products.find(p => String(p.id) === String(id));
+  if (!product) return;
 
-  const existing=cart.find(item=>String(item.id)===String(id));
-  if(existing){
-    if(existing.quantity>=Number(product.stock)){
+  const existing = cart.find(item => String(item.id) === String(id));
+
+  if (existing) {
+    if (existing.quantity >= Number(product.stock)) {
       alert('Үлдэгдэл хүрэлцэхгүй байна.');
       return;
     }
     existing.quantity++;
-  }else{
-    cart.push({id:product.id,quantity:1});
+  } else {
+    cart.push({ id: product.id, quantity: 1 });
   }
 
   saveCart();
@@ -513,52 +528,210 @@ function addToCart(id){
   openCart();
 }
 
-function changeQuantity(id,amount){
-  const item=cart.find(x=>String(x.id)===String(id));
-  const product=products.find(x=>String(x.id)===String(id));
-  if(!item||!product)return;
+function changeQuantity(id, amount) {
+  const item = cart.find(x => String(x.id) === String(id));
+  const product = products.find(x => String(x.id) === String(id));
 
-  const next=item.quantity+amount;
-  if(next<=0){
-    cart=cart.filter(x=>String(x.id)!==String(id));
-  }else if(next>Number(product.stock)){
+  if (!item || !product) return;
+
+  const next = item.quantity + amount;
+
+  if (next <= 0) {
+    cart = cart.filter(x => String(x.id) !== String(id));
+  } else if (next > Number(product.stock)) {
     alert('Үлдэгдэл хүрэлцэхгүй байна.');
     return;
-  }else{
-    item.quantity=next;
+  } else {
+    item.quantity = next;
   }
 
   saveCart();
   renderCart();
 }
 
-function removeFromCart(id){
-  cart=cart.filter(x=>String(x.id)!==String(id));
+function removeFromCart(id) {
+  cart = cart.filter(x => String(x.id) !== String(id));
   saveCart();
   renderCart();
 }
 
-function cartTotal(){
-  return cart.reduce((sum,item)=>{
-    const p=products.find(x=>String(x.id)===String(item.id));
-    if(!p)return sum;
-    return sum+Number(p.sale_price??p.price)*item.quantity;
-  },0);
+function cartTotal() {
+  return cart.reduce((sum, item) => {
+    const p = products.find(x => String(x.id) === String(item.id));
+    if (!p) return sum;
+    return sum + Number(p.sale_price ?? p.price) * item.quantity;
+  }, 0);
 }
 
-function renderCart(){
-  const list=document.getElementById('cartItems');
-  const summary=document.getElementById('cartSummary');
-  list.innerHTML='';
-  summary.innerHTML='';
+function renderCart() {
+  const list = document.getElementById('cartItems');
+  const summary = document.getElementById('cartSummary');
 
-  if(!cart.length){
-    list.innerHTML='<div class="cart-empty">Таны сагс хоосон байна ♡</div>';
-    document.getElementById('checkoutButton').disabled=true;
-    document.getElementById('checkoutMessage').textContent='';
+  list.innerHTML = '';
+  summary.innerHTML = '';
+
+  if (!cart.length) {
+    list.innerHTML = '<div class="cart-empty">Таны сагс хоосон байна ♡</div>';
+    document.getElementById('checkoutButton').disabled = true;
     return;
   }
 
+  document.getElementById('checkoutButton').disabled = false;
+
+  cart.forEach(item => {
+    const p = products.find(x => String(x.id) === String(item.id));
+    if (!p) return;
+
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+
+    const img = document.createElement('img');
+    const images = productImages(p);
+    if (images.length) img.src = images[0];
+    img.alt = p.name;
+
+    const info = document.createElement('div');
+
+    const name = document.createElement('h3');
+    name.textContent = p.name;
+
+    const price = document.createElement('p');
+    price.textContent = money(Number(p.sale_price ?? p.price) * item.quantity);
+
+    const quantity = document.createElement('div');
+    quantity.className = 'quantity';
+
+    const minus = document.createElement('button');
+    minus.textContent = '−';
+    minus.onclick = () => changeQuantity(p.id, -1);
+
+    const number = document.createElement('span');
+    number.textContent = item.quantity;
+
+    const plus = document.createElement('button');
+    plus.textContent = '+';
+    plus.onclick = () => changeQuantity(p.id, 1);
+
+    const remove = document.createElement('button');
+    remove.className = 'remove-btn';
+    remove.textContent = 'ХАСАХ';
+    remove.onclick = () => removeFromCart(p.id);
+
+    quantity.append(minus, number, plus, remove);
+    info.append(name, price, quantity);
+    row.append(img, info);
+    list.append(row);
+  });
+
+  const total = document.createElement('div');
+  total.className = 'cart-total';
+
+  const label = document.createElement('span');
+  label.textContent = 'Нийт дүн';
+
+  const value = document.createElement('span');
+  value.textContent = money(cartTotal());
+
+  total.append(label, value);
+  summary.append(total);
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  renderCart();
+}
+
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function overlayClose(event) {
+  if (event.target.id === 'cartOverlay') closeCart();
+}
+
+// СУМДЫН МЭДЭЭЛЭЛ
+async function loadSoumData() {
+  const soumSelect = document.getElementById('customerSoum');
+
+  try {
+    const response = await fetch(
+      'https://raw.githubusercontent.com/open-admin-data/mongolia-administrative-divisions/master/data/all-soum.json'
+    );
+
+    if (!response.ok) throw new Error('Сумдын мэдээлэл татагдсангүй.');
+
+    allSoums = await response.json();
+  } catch (error) {
+    console.error('Soum data error:', error);
+    soumSelect.innerHTML = '<option value="">Сумдын мэдээлэл ачаалсангүй</option>';
+  }
+}
+
+// ХОТ, АЙМАГ СОНГОХ
+const citySelect = document.getElementById('customerCity');
+const ubAddress = document.getElementById('ubAddress');
+const aimagAddress = document.getElementById('aimagAddress');
+const districtSelect = document.getElementById('customerDistrict');
+const khorooInput = document.getElementById('customerKhoroo');
+const soumSelect = document.getElementById('customerSoum');
+const phoneInput = document.getElementById('customerPhone');
+
+citySelect.addEventListener('change', async () => {
+  const city = citySelect.value;
+
+  ubAddress.style.display = 'none';
+  aimagAddress.style.display = 'none';
+
+  districtSelect.required = false;
+  khorooInput.required = false;
+  soumSelect.required = false;
+
+  districtSelect.value = '';
+  khorooInput.value = '';
+  soumSelect.value = '';
+
+  if (!city) return;
+
+  if (city === 'Улаанбаатар хот') {
+    ubAddress.style.display = 'block';
+    districtSelect.required = true;
+    khorooInput.required = true;
+    return;
+  }
+
+  aimagAddress.style.display = 'block';
+  soumSelect.required = true;
+
+  if (!allSoums.length) {
+    await loadSoumData();
+  }
+
+  const aimagName = city.replace(' аймаг', '').trim();
+
+  const filteredSoums = allSoums
+    .filter(item => item.parent?.name?.local === aimagName)
+    .sort((a, b) => a.name.local.localeCompare(b.name.local, 'mn'));
+
+  soumSelect.innerHTML = '<option value="">Сумаа сонгоно уу</option>';
+
+  filteredSoums.forEach(item => {
+    const option = document.createElement('option');
+    option.value = item.name.local;
+    option.textContent = item.name.local + ' сум';
+    soumSelect.appendChild(option);
+  });
+
+  if (!filteredSoums.length) {
+    soumSelect.innerHTML = '<option value="">Сум олдсонгүй</option>';
+  }
+});
+
+// УТАСНЫ ДУГААР 8 ОРОНТОЙ
+phoneInput.addEventListener('input', () => {
+  phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 8);
+});
+
+// ЗАХИАЛГА ИЛГЭЭХ — ЗӨВХӨН НЭГ УДАА БҮРТГЭНЭ
 document.getElementById('checkoutForm').addEventListener('submit', async event => {
   event.preventDefault();
 
@@ -571,8 +744,8 @@ document.getElementById('checkoutForm').addEventListener('submit', async event =
     return;
   }
 
-  const city = document.getElementById('customerCity').value;
-  const phone = document.getElementById('customerPhone').value.trim();
+  const city = citySelect.value;
+  const phone = phoneInput.value.trim();
   const isUB = city === 'Улаанбаатар хот';
 
   if (!/^[0-9]{8}$/.test(phone)) {
@@ -587,21 +760,13 @@ document.getElementById('checkoutForm').addEventListener('submit', async event =
     return;
   }
 
-  const district = isUB
-    ? document.getElementById('customerDistrict').value
-    : '';
-
-  const khoroo = isUB
-    ? document.getElementById('customerKhoroo').value.trim()
-    : '';
-
-  const soum = isUB
-    ? ''
-    : document.getElementById('customerSoum').value;
+  const district = isUB ? districtSelect.value : '';
+  const khoroo = isUB ? khorooInput.value.trim() : '';
+  const soum = isUB ? '' : soumSelect.value;
 
   if (isUB && (!district || !khoroo)) {
     message.style.color = 'var(--rose)';
-    message.textContent = 'Дүүрэг болон хороо сонгож бөглөнө үү.';
+    message.textContent = 'Дүүрэг болон хороо бөглөнө үү.';
     return;
   }
 
@@ -638,17 +803,19 @@ document.getElementById('checkoutForm').addEventListener('submit', async event =
   message.textContent = '';
 
   try {
-    const { data, error } = await db.functions.invoke('create-order', {
+    const { data, error } = await db.functions.invoke('Create-order', {
       body: payload
     });
 
     if (error) {
       let details = error.message || 'Сервертэй холбогдож чадсангүй.';
 
-      try {
-        const response = await error.context.json();
-        details = response.error || response.message || details;
-      } catch (_) {}
+      if (error.context && typeof error.context.json === 'function') {
+        try {
+          const response = await error.context.json();
+          details = response.error || response.message || details;
+        } catch (_) {}
+      }
 
       throw new Error(details);
     }
@@ -660,226 +827,38 @@ document.getElementById('checkoutForm').addEventListener('submit', async event =
     cart = [];
     saveCart();
     renderCart();
-
     document.getElementById('checkoutForm').reset();
 
-    document.getElementById('ubAddress').style.display = 'none';
-    document.getElementById('aimagAddress').style.display = 'none';
-
-    document.getElementById('customerDistrict').required = false;
-    document.getElementById('customerKhoroo').required = false;
-    document.getElementById('customerSoum').required = false;
+    ubAddress.style.display = 'none';
+    aimagAddress.style.display = 'none';
+    districtSelect.required = false;
+    khorooInput.required = false;
+    soumSelect.required = false;
 
     message.style.color = 'var(--burgundy)';
     message.textContent =
-      'Таны захиалга амжилттай бүртгэгдлээ! Захиалгын дугаар: ' +
+      'Захиалга амжилттай бүртгэгдлээ! Дугаар: ' +
       (data.order_number || '—') +
       ' | Төлбөр: ' + money(data.total_amount);
 
   } catch (error) {
     console.error('Checkout error:', error);
-
     message.style.color = 'var(--rose)';
-    message.textContent =
-      'Захиалга илгээхэд алдаа гарлаа: ' +
+    message.textContent = 'Захиалга илгээхэд алдаа гарлаа: ' +
       (error.message || 'Дахин оролдоно уу.');
-
   } finally {
     button.disabled = !cart.length;
     button.textContent = 'ЗАХИАЛГА БАТАЛГААЖУУЛАХ';
   }
 });
 
-  const total=document.createElement('div');
-  total.className='cart-total';
-
-  const label=document.createElement('span');
-  label.textContent='Нийт дүн';
-
-  const value=document.createElement('span');
-  value.textContent=money(cartTotal());
-
-  total.append(label,value);
-  summary.append(total);
-}
-
-function openCart(){
-  document.getElementById('cartOverlay').classList.add('open');
-  renderCart();
-}
-
-function closeCart(){
-  document.getElementById('cartOverlay').classList.remove('open');
-}
-
-function overlayClose(event){
-  if(event.target.id==='cartOverlay')closeCart();
-}
-
-document.getElementById('checkoutForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-
-  if(!cart.length){
-    document.getElementById('checkoutMessage').textContent='Сагс хоосон байна.';
-    return;
-  }
-
-  const button=document.getElementById('checkoutButton');
-  const message=document.getElementById('checkoutMessage');
-
-
-const payload={
-  customer_name:document.getElementById('customerName').value.trim(),
-  customer_phone:document.getElementById('customerPhone').value.trim(),
-
-  customer_address:[
-    document.getElementById('customerDistrict').value.trim(),
-    document.getElementById('customerKhoroo').value.trim(),
-    document.getElementById('customerBuilding').value.trim(),
-    document.getElementById('customerApartment').value.trim()
-  ].join(', '),
-
-  customer_email:document.getElementById('customerEmail').value.trim(),
-  notes:document.getElementById('customerNotes').value.trim(),
-
-  items:cart.map(item=>({
-    product_id:String(item.id),
-    quantity:Number(item.quantity)
-  }))
-};
-
-  if(!payload.customer_name||!payload.customer_phone||!payload.customer_address){
-    message.style.color='var(--rose)';
-    message.textContent='Нэр, утас, хаягаа бүрэн бөглөнө үү.';
-    return;
-  }
-
-  button.disabled=true;
-  button.textContent='ЗАХИАЛГА ИЛГЭЭЖ БАЙНА...';
-  message.textContent='';
-
-  try{
-    const {data,error}=await db.functions.invoke('create-order',{
-      body:payload
-    });
-
-    if(error)throw error;
-    if(!data||data.success!==true)throw new Error(data?.error||'Захиалга хадгалагдсангүй.');
-
-    cart=[];
-    saveCart();
-    renderCart();
-
-    document.getElementById('checkoutForm').reset();
-    message.style.color='var(--green)';
-    message.textContent='Таны захиалга амжилттай бүртгэгдлээ! Захиалгын дугаар: '+(data.order_number||'—');
-  }catch(error){
-    console.error(error);
-    message.style.color='var(--rose)';
-    message.textContent='Захиалга илгээхэд алдаа гарлаа: '+(error.message||'Дахин оролдоно уу.');
-  }finally{
-    button.disabled=!cart.length;
-    button.textContent='ЗАХИАЛГА БАТАЛГААЖУУЛАХ';
-  }
-});
-
-(async()=>{
+// ХУУДАС АЧААЛАХ
+(async () => {
   await loadProducts();
   loadCart();
+  loadSoumData();
 })();
+</script> 
   
-// ХОТ, АЙМАГ СОНГОХ ҮЕД ХАЯГИЙН ТАЛБАР ӨӨРЧЛӨГДӨНӨ
-
-const citySelect = document.getElementById('customerCity');
-const ubAddress = document.getElementById('ubAddress');
-const aimagAddress = document.getElementById('aimagAddress');
-const districtSelect = document.getElementById('customerDistrict');
-const khorooInput = document.getElementById('customerKhoroo');
-const soumSelect = document.getElementById('customerSoum');
-const phoneInput = document.getElementById('customerPhone');
-
-let allSoums = [];
-
-async function loadSoumData() {
-  try {
-    const response = await fetch(
-      'https://raw.githubusercontent.com/open-admin-data/mongolia-administrative-divisions/master/data/all-soum.json'
-    );
-
-    if (!response.ok) throw new Error('Сумдын мэдээлэл татагдсангүй.');
-
-    allSoums = await response.json();
-  } catch (error) {
-    console.error('Soum data error:', error);
-    soumSelect.innerHTML =
-      '<option value="">Сумдын мэдээлэл ачаалсангүй</option>';
-  }
-}
-
-citySelect.addEventListener('change', async () => {
-  const city = citySelect.value;
-
-  ubAddress.style.display = 'none';
-  aimagAddress.style.display = 'none';
-
-  districtSelect.required = false;
-  khorooInput.required = false;
-  soumSelect.required = false;
-
-  districtSelect.value = '';
-  khorooInput.value = '';
-  soumSelect.value = '';
-
-  if (!city) return;
-
-  if (city === 'Улаанбаатар хот') {
-    ubAddress.style.display = 'block';
-    districtSelect.required = true;
-    khorooInput.required = true;
-    return;
-  }
-
-  aimagAddress.style.display = 'block';
-  soumSelect.required = true;
-
-  if (!allSoums.length) {
-    await loadSoumData();
-  }
-
-  const aimagName = city.replace(' аймаг', '').trim();
-
-  const filteredSoums = allSoums
-    .filter(item => item.parent?.name?.local === aimagName)
-    .sort((a, b) =>
-      a.name.local.localeCompare(b.name.local, 'mn')
-    );
-
-  soumSelect.innerHTML =
-    '<option value="">Сумаа сонгоно уу</option>';
-
-  filteredSoums.forEach(item => {
-    const option = document.createElement('option');
-    option.value = item.name.local;
-    option.textContent = item.name.local + ' сум';
-    soumSelect.appendChild(option);
-  });
-
-  if (!filteredSoums.length) {
-    soumSelect.innerHTML =
-      '<option value="">Сум олдсонгүй</option>';
-  }
-});
-
-// Утасны дугаар зөвхөн 8 цифр байна
-phoneInput.addEventListener('input', () => {
-  phoneInput.value = phoneInput.value
-    .replace(/\D/g, '')
-    .slice(0, 8);
-});
-
-// Хуудас нээгдэхэд сумдын мэдээллийг бэлдэнэ
-loadSoumData();
-</script>
-
 </body>
 </html>
