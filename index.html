@@ -683,7 +683,9 @@ const citySelect = document.getElementById('customerCity');
 const ubAddress = document.getElementById('ubAddress');
 const aimagAddress = document.getElementById('aimagAddress');
 const districtSelect = document.getElementById('customerDistrict');
-const khorooInput = document.getElementById('customerKhoroo');
+const buildingInput = document.getElementById('customerBuilding');
+const entranceInput = document.getElementById('customerEntrance');
+const apartmentInput = document.getElementById('customerApartment');
 const soumSelect = document.getElementById('customerSoum');
 const phoneInput = document.getElementById('customerPhone');
 
@@ -693,9 +695,16 @@ citySelect.addEventListener('change', async () => {
   ubAddress.style.display = 'none';
   aimagAddress.style.display = 'none';
 
-  districtSelect.required = false;
-  khorooInput.required = false;
-  soumSelect.required = false;
+districtSelect.value = '';
+khorooInput.value = '';
+buildingInput.value = '';
+entranceInput.value = '';
+apartmentInput.value = '';
+soumSelect.value = '';
+
+buildingInput.required = false;
+entranceInput.required = false;
+apartmentInput.required = false;
 
   districtSelect.value = '';
   khorooInput.value = '';
@@ -703,12 +712,15 @@ citySelect.addEventListener('change', async () => {
 
   if (!city) return;
 
-  if (city === 'Улаанбаатар хот') {
-    ubAddress.style.display = 'block';
-    districtSelect.required = true;
-    khorooInput.required = true;
-    return;
-  }
+if (city === 'Улаанбаатар хот') {
+  ubAddress.style.display = 'block';
+  districtSelect.required = true;
+  khorooInput.required = true;
+  buildingInput.required = true;
+  entranceInput.required = true;
+  apartmentInput.required = true;
+  return;
+}
 
   aimagAddress.style.display = 'block';
   soumSelect.required = true;
@@ -775,11 +787,17 @@ document.getElementById('checkoutForm').addEventListener('submit', async event =
   const khoroo = isUB ? khorooInput.value.trim() : '';
   const soum = isUB ? '' : soumSelect.value;
 
-  if (isUB && (!district || !khoroo)) {
-    message.style.color = 'var(--rose)';
-    message.textContent = 'Дүүрэг болон хороо бөглөнө үү.';
-    return;
-  }
+if (isUB && (
+  !district ||
+  !khoroo ||
+  !buildingInput.value.trim() ||
+  !entranceInput.value.trim() ||
+  !apartmentInput.value.trim()
+)) {
+  message.style.color = 'var(--rose)';
+  message.textContent = 'Дүүрэг, хороо, байр, орц, тоотоо бүрэн бөглөнө үү.';
+  return;
+}
 
   if (!isUB && !soum) {
     message.style.color = 'var(--rose)';
@@ -794,6 +812,9 @@ document.getElementById('checkoutForm').addEventListener('submit', async event =
     customer_district: district,
     customer_soum: soum,
     customer_khoroo: khoroo,
+    customer_building: isUB ? buildingInput.value.trim() : '',
+    customer_entrance: isUB ? entranceInput.value.trim() : '',
+    customer_apartment: isUB ? apartmentInput.value.trim() : '',
     customer_email: document.getElementById('customerEmail').value.trim(),
     notes: document.getElementById('customerNotes').value.trim(),
     coupon_code: document.getElementById('couponCode').value.trim().toUpperCase(),
