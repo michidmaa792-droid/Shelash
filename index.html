@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="mn">
 <head>
@@ -593,17 +592,26 @@ document.getElementById('checkoutForm').addEventListener('submit',async event=>{
   const button=document.getElementById('checkoutButton');
   const message=document.getElementById('checkoutMessage');
 
-  const payload={
-    customer_name:document.getElementById('customerName').value.trim(),
-    customer_phone:document.getElementById('customerPhone').value.trim(),
-    customer_address:document.getElementById('customerAddress').value.trim(),
-    customer_email:document.getElementById('customerEmail').value.trim(),
-    notes:document.getElementById('customerNotes').value.trim(),
-    items:cart.map(item=>({
-      product_id:String(item.id),
-      quantity:Number(item.quantity)
-    }))
-  };
+
+const payload={
+  customer_name:document.getElementById('customerName').value.trim(),
+  customer_phone:document.getElementById('customerPhone').value.trim(),
+
+  customer_address:[
+    document.getElementById('customerDistrict').value.trim(),
+    document.getElementById('customerKhoroo').value.trim(),
+    document.getElementById('customerBuilding').value.trim(),
+    document.getElementById('customerApartment').value.trim()
+  ].join(', '),
+
+  customer_email:document.getElementById('customerEmail').value.trim(),
+  notes:document.getElementById('customerNotes').value.trim(),
+
+  items:cart.map(item=>({
+    product_id:String(item.id),
+    quantity:Number(item.quantity)
+  }))
+};
 
   if(!payload.customer_name||!payload.customer_phone||!payload.customer_address){
     message.style.color='var(--rose)';
